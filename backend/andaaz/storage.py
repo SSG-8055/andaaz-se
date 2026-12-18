@@ -6,6 +6,8 @@ recipes/{id}.json             the finished recipe
 frames/{id}/step-{n}-{k}.jpg  frames the browser grabbed for vague steps
 frames/{id}/ready.json        written last; triggers the video-cue agent
 status/{id}.json              progress shown in the app
+notes/{id}/{kind}-{n}.json    what the family learned: one file per step or question,
+                              so two people saving at once never overwrite each other's notes
 """
 
 from __future__ import annotations
@@ -56,6 +58,10 @@ def frames_ready_key(recipe_id: str) -> str:
     return f"frames/{recipe_id}/ready.json"
 
 
+def note_key(recipe_id: str, kind: str, n: int) -> str:
+    return f"notes/{recipe_id}/{kind}-{n}.json"
+
+
 def put_json(key: str, obj) -> None:
     s3().put_object(
         Bucket=config.media_bucket(),
@@ -75,6 +81,15 @@ def get_json(key: str):
 
 def get_bytes(key: str) -> bytes:
     return s3().get_object(Bucket=config.media_bucket(), Key=key)["Body"].read()
+
+
+def delete(key: str) -> None:
+    s3().delete_object(Bucket=config.media_bucket(), Key=key)
+
+
+def list_notes(recipe_id: str) -> list[dict]:
+    resp = s3().list_objects_v2(Bucket=config.media_bucket(), Prefix=f"notes/{recipe_id}/")
+    return [x for x in (get_json(o["Key"]) for o in resp.get("Contents", [])) if x]
 
 
 def set_status(recipe_id: str, status: str, **extra) -> dict:

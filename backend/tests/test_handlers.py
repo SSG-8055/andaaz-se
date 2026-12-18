@@ -111,3 +111,31 @@ def test_recipe_failure_sets_status(aws, monkeypatch, halwa_transcript):
     handlers.write_recipe(s3_event(f"transcripts/{rid}.json"), None)
     status = call("GET /recipes/{id}", recipe_id=rid)[1]["status"]
     assert status["status"] == "failed" and "model access denied" in status["error"]
+
+
+def test_notes_save_replace_and_delete(aws, halwa_recipe):
+    rid = call("POST /uploads", {"contentType": "video/mp4"})[1]["id"]
+    route = "POST /recipes/{id}/notes"
+    assert call(route, {"kind": "step", "n": 2, "text": "3 tbsp"}, rid)[0] == 409  # no recipe yet
+    aws.put_json(aws.recipe_key(rid), halwa_recipe)
+
+    call(route, {"kind": "step", "n": 2, "text": "3 tbsp", "verdict": "more"}, rid)
+    call(route, {"kind": "step", "n": 2, "text": "4  tbsp", "verdict": "same"}, rid)
+    call(route, {"kind": "question", "n": 1, "text": "150 ml", "verdict": "more"}, rid)
+    notes = call("GET /recipes/{id}/notes", recipe_id=rid)[1]["notes"]
+    got = {(n["kind"], n["n"]): (n["text"], n["verdict"]) for n in notes}
+    assert got == {("step", 2): ("4 tbsp", "same"), ("question", 1): ("150 ml", None)}
+    assert aws.get_json(aws.recipe_key(rid)) == halwa_recipe  # the cook's recipe is untouched
+
+    assert call(route, {"kind": "step", "n": 2, "text": " "}, rid) == (200, {"note": None})
+    assert len(call("GET /recipes/{id}/notes", recipe_id=rid)[1]["notes"]) == 1
+
+
+@pytest.mark.parametrize(
+    "target",
+    [{"kind": "step", "n": 99}, {"kind": "step", "n": "2"}, {"kind": "question", "n": 0}, {"kind": "../x", "n": 1}, {}],
+)
+def test_notes_reject_unknown_targets(aws, halwa_recipe, target):
+    rid = "abcdef012345"
+    aws.put_json(aws.recipe_key(rid), halwa_recipe)
+    assert call("POST /recipes/{id}/notes", {"text": "hi", **target}, rid)[0] == 400

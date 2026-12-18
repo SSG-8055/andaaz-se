@@ -110,14 +110,14 @@ def main(argv=None) -> None:
         p.error("give a video, a --transcript, or both")
 
     if args.transcript:
-        transcript = json.loads(args.transcript.read_text())
+        transcript = json.loads(args.transcript.read_text(encoding="utf-8"))
     else:
         transcript = transcribe_video(args.video, args.dish, args.cook)
 
     name = (args.video or args.transcript).stem
     out = args.out / name
     out.mkdir(parents=True, exist_ok=True)
-    (out / "transcript.json").write_text(json.dumps(transcript, ensure_ascii=False))
+    (out / "transcript.json").write_text(json.dumps(transcript, ensure_ascii=False), encoding="utf-8")
 
     segments = parse_transcribe_json(transcript)
     print(f"{len(segments)} transcript segments. Writing the recipe ...")
@@ -131,7 +131,7 @@ def main(argv=None) -> None:
             frames = grab_frames(args.video, step.start_sec, step.end_sec, out / "frames", step.n)
             apply_cue(recipe, step.n, describe_step(step, frames))
 
-    (out / "recipe.json").write_text(json.dumps(recipe.model_dump(), ensure_ascii=False, indent=2))
+    (out / "recipe.json").write_text(json.dumps(recipe.model_dump(), ensure_ascii=False, indent=2), encoding="utf-8")
     print_recipe(recipe)
     print(f"\nSaved {out / 'recipe.json'}")
 
