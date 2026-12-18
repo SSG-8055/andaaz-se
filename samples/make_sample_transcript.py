@@ -57,5 +57,5 @@ def build() -> dict:
 
 if __name__ == "__main__":
     out = Path(__file__).with_name("transcript_halwa.json")
-    out.write_text(json.dumps(build(), ensure_ascii=False, indent=1))
+    out.write_text(json.dumps(build(), ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"wrote {out}")

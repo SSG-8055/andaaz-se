@@ -195,7 +195,7 @@ function showRecipePage(id) {
         continue;
       }
       if (!rendered) {
-        rendered = renderRecipe(data.recipe, { videoUrl: data.videoUrl, cook: st.cook });
+        rendered = renderRecipe(data.recipe, { id, videoUrl: data.videoUrl, cook: st.cook });
         holder.replaceChildren(rendered.el);
         startVideoCues(id, data, rendered).catch((err) => rendered.setCueStatus(`Couldn't read the video: ${err.message}`));
       } else {
@@ -297,11 +297,20 @@ async function showDemo() {
 }
 
 // ---------- recipe view ----------
-function renderRecipe(recipe, { videoUrl, cook, demo } = {}) {
+function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
   const cookName = cook || "The cook";
   const video = videoUrl ? h("video", { src: videoUrl, controls: true, playsinline: true, preload: "metadata", crossorigin: "anonymous" }) : null;
   const cueStatus = h("p", { class: "cue-status muted" });
   const stepEls = new Map();
+  const stepFrames = new Map();
+  const notes = createNotes(id);
+  notes.load().catch(() => (cueStatus.textContent = "Couldn't load your saved notes."));
+
+  const freshVideoUrl = async () => (await api(`/recipes/${id}`)).videoUrl;
+  const startCooking = () => {
+    if (video) video.pause();
+    openCookMode({ recipe, videoUrl, freshVideoUrl, cookName, notes, framesFor: (n) => stepFrames.get(n) || [] });
+  };
 
   const seekTo = (t) => {
     if (!video) return;
@@ -317,6 +326,7 @@ function renderRecipe(recipe, { videoUrl, cook, demo } = {}) {
     recipe.summary ? h("p", { class: "lede" }, recipe.summary) : null,
     h("div", { class: "meta" },
       meta.map((m) => h("span", { class: "chip" }, m)),
+      (recipe.steps || []).length ? h("button", { class: "btn no-print cook-btn", onclick: startCooking }, "Start cooking") : null,
       h("button", { class: "btn ghost no-print", onclick: () => window.print() }, "Print recipe card")));
 
   const ingredients = h("section", { class: "card ingredients" },
@@ -345,12 +355,12 @@ function renderRecipe(recipe, { videoUrl, cook, demo } = {}) {
         s.quote ? h("blockquote", {}, h("span", { class: "who" }, `${cookName}: `), h("span", { class: "local" }, `“${s.quote}”`)) : null,
         s.cue_from_speech ? h("p", { class: "cue" }, h("strong", {}, "Look for: "), s.cue_from_speech) : null,
         s.vague ? h("p", { class: "vague-note" }, h("span", { class: "badge" }, "andaaz se"), ` ${cookName} showed this instead of saying it`, s.vague_phrase ? ` (“${s.vague_phrase}”)` : "", ".") : null,
-        frames, videoCue));
+        frames, videoCue, s.vague ? notes.box("step", s.n, cookName) : null));
   }));
 
   const extras = h("div", { class: "extras" },
     (recipe.tips || []).length ? h("section", { class: "card" }, h("h2", {}, `${cookName}'s tips`), h("ul", {}, recipe.tips.map((t) => h("li", {}, t)))) : null,
-    (recipe.open_questions || []).length ? h("section", { class: "card ask" }, h("h2", {}, `Ask ${cookName === "The cook" ? "them" : cookName} next time`), h("ul", {}, recipe.open_questions.map((q) => h("li", {}, q)))) : null);
+    (recipe.open_questions || []).length ? h("section", { class: "card ask" }, h("h2", {}, `Ask ${cookName === "The cook" ? "them" : cookName} next time`), h("ul", {}, recipe.open_questions.map((q, i) => h("li", {}, q, notes.box("question", i + 1, cookName))))) : null);
 
   const el = h("article", { class: "recipe" },
     header,
@@ -363,6 +373,7 @@ function renderRecipe(recipe, { videoUrl, cook, demo } = {}) {
     showFrames(n, frames) {
       const target = stepEls.get(n);
       if (!target) return;
+      stepFrames.set(n, frames);
       target.frames.replaceChildren(...frames.map((f) =>
         h("button", { class: "frame no-print", title: `Jump to ${fmtTime(f.t)}`, onclick: () => seekTo(f.t) },
           h("img", { src: f.src, alt: `Video frame at ${fmtTime(f.t)}` }), h("span", {}, fmtTime(f.t)))));
@@ -371,6 +382,7 @@ function renderRecipe(recipe, { videoUrl, cook, demo } = {}) {
       cueStatus.textContent = text;
     },
     updateCues(newRecipe, st) {
+      recipe = newRecipe; // cook mode opens with the latest cues
       for (const s of newRecipe.steps || []) {
         const target = stepEls.get(s.n);
         if (target && s.cue_from_video) {

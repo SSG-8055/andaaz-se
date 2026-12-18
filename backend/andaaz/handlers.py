@@ -6,6 +6,7 @@ import base64
 import json
 import logging
 import re
+import time
 import uuid
 from urllib.parse import unquote_plus
 
@@ -27,6 +28,7 @@ VIDEO_TYPES = {
     "audio/webm": "webm",
     "audio/ogg": "ogg",
 }
+VERDICTS = ("less", "same", "more")  # what to do next time
 
 
 # ---------- HTTP API ----------
@@ -68,6 +70,10 @@ def api(event, context):
             return get_recipe(recipe_id)
         if route == "POST /recipes/{id}/frames":
             return create_frame_uploads(recipe_id, _body(event))
+        if route == "GET /recipes/{id}/notes":
+            return _response(200, {"notes": storage.list_notes(recipe_id)})
+        if route == "POST /recipes/{id}/notes":
+            return save_note(recipe_id, _body(event))
         return _response(404, {"error": f"unknown route {route}"})
     except Exception as exc:
         log.exception("api error")
@@ -123,6 +129,37 @@ def create_frame_uploads(recipe_id: str, body: dict) -> dict:
     storage.update_status(recipe_id, cues="requested")
     ready_url = storage.presign_put(storage.frames_ready_key(recipe_id), "application/json")
     return _response(200, {"frames": frames, "readyUrl": ready_url})
+
+
+def save_note(recipe_id: str, body: dict) -> dict:
+    """Keep what the family used for a step, or the cook's answer to an open question.
+
+    Notes live beside the recipe, never inside it: the cook's words and the family's stay separate,
+    and the video-cue agent can rewrite the recipe without losing a note. Empty text deletes the note.
+    """
+    recipe = storage.get_json(storage.recipe_key(recipe_id))
+    if not recipe:
+        return _response(409, {"error": "recipe not ready"})
+
+    kind, n = body.get("kind"), body.get("n")
+    if kind == "step":
+        valid = {s["n"] for s in recipe["steps"]}
+    elif kind == "question":
+        valid = set(range(1, len(recipe.get("open_questions") or []) + 1))
+    else:
+        valid = set()
+    if type(n) is not int or n not in valid:
+        return _response(400, {"error": "no such step or question"})
+
+    key = storage.note_key(recipe_id, kind, n)
+    text = _clean(body.get("text"), 300)
+    if not text:
+        storage.delete(key)
+        return _response(200, {"note": None})
+    verdict = body.get("verdict") if kind == "step" and body.get("verdict") in VERDICTS else None
+    note = {"kind": kind, "n": n, "text": text, "verdict": verdict, "updated_at": time.time()}
+    storage.put_json(key, note)
+    return _response(200, {"note": note})
 
 
 # ---------- S3 / EventBridge triggers ----------

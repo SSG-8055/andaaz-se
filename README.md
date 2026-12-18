@@ -43,6 +43,18 @@ Browser grabs frames for vague steps ──PUT──► S3 frames/{id}/…  + re
 
 A failed Transcribe job is caught by an EventBridge rule, so the app shows a real error instead of spinning forever.
 
+## Cooking from it
+
+**Cook mode** ("Start cooking" on any recipe) shows one step at a time, large enough to read from the stove, and keeps the screen on.
+
+- **Watch** plays only that step's moment from the video, then stops.
+- **Timers** start at the low end ("10-15 min" rings at 10) and say *check now* with her cue, not *done*. Several can run at once.
+- **Voice** (off by default) understands "aage", "peeche", "phir se" and "timer", and their English equivalents. It uses the browser's speech recognition, which may send audio to the browser vendor. Browsers without it hide the button.
+
+**Your andaaz** closes the loop. On each vague step, write what worked for you and whether to use less, the same or more next time. When Dadi answers an open question, save her answer under it. Notes are stored separately in `notes/{id}/`, so her words are never overwritten. In demo mode they stay in your browser.
+
+Like the rest of the API, notes have no sign-in yet: anyone with the API URL can read or change them.
+
 ## Repository layout
 
 ```
@@ -57,7 +69,7 @@ backend/andaaz/
   handlers.py            Lambda entry points
   cli.py                 run everything from your laptop
 backend/tests/           pytest (fake S3 via moto, fake agents; no AWS needed)
-frontend/                static site: index.html, app.js, style.css, config.js
+frontend/                static site: index.html, app.js, cook.js (cook mode), notes.js (your andaaz), style.css, config.js
 samples/                 sample Hindi transcript + the recipe it produces (used by demo mode)
 ```
 
@@ -149,7 +161,7 @@ For a 10-minute video: Transcribe bills per second of audio, plus one Bedrock ca
 - Sign-in with Amazon Cognito so families keep private recipe books.
 - Share a recipe card by link, and export to PDF.
 - Speaker naming ("Dadi" vs "me") instead of `spk_0`.
-- Let the family correct a step and keep the correction.
+- Feed the family's notes back to the recipe agent, so the next version starts from them.
 
 ## License
 

@@ -88,6 +88,12 @@ Resources:
         CreateFrameUploads:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}/frames", Method: POST }
+        ListNotes:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}/notes", Method: GET }
+        SaveNote:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}/notes", Method: POST }
 
   StartTranscriptionFunction:
     Type: AWS::Serverless::Function
