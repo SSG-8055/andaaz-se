@@ -1,0 +1,61 @@
+"""The video-cue agent: the answer to "thoda sa comes with a gesture the microphone can't capture".
+
+For every vague step we take a few frames from the video at that moment and ask a
+vision model what a first-timer should look for: how much is in her hand, what colour
+the carrots turned, how thick the milk looks.
+"""
+
+from __future__ import annotations
+
+from typing import Callable
+
+from pydantic import BaseModel, Field
+
+from .recipe import Recipe, make_agent
+
+SYSTEM_PROMPT = """You look at frames from a home cooking video and describe, for a first-time cook,
+the visual cue they need for one step of the recipe. The cook said something vague ("itna", "thoda sa",
+"jab aisa ho jaye") and showed it instead.
+
+Describe only what you can actually see: the amount in hand or spoon compared to everyday things
+(a teaspoon, a fist, a cup), the colour and texture of the food, how full the pan is, the flame.
+Be concrete and short (one or two sentences). If the frames do not show anything useful, say so plainly."""
+
+
+class VideoCue(BaseModel):
+    cue: str = Field(description="One or two sentences: what to look for, as seen in the frames")
+    estimated_quantity: str | None = Field(
+        None, description="If an amount is visible, a rough estimate like 'about 2 tablespoons'"
+    )
+    confident: bool = Field(description="False if the frames were unclear or unrelated to the step")
+
+
+def describe_step(step, frames: list[bytes], agent_factory: Callable = make_agent) -> VideoCue:
+    agent = agent_factory(SYSTEM_PROMPT)
+    content: list[dict] = [
+        {
+            "text": (
+                f"Step {step.n}: {step.text}\n"
+                f"The cook said: {step.quote or '(not recorded)'}\n"
+                f"Vague words: {step.vague_phrase or '(none)'}\n"
+                f"Frames are in time order from {step.start_sec:.0f}s to {step.end_sec:.0f}s."
+            )
+        }
+    ]
+    for frame in frames:
+        content.append({"image": {"format": "jpeg", "source": {"bytes": frame}}})
+    result = agent(content, structured_output_model=VideoCue)
+    if result.structured_output is None:
+        raise RuntimeError("The model did not describe the frames.")
+    return result.structured_output
+
+
+def apply_cue(recipe: Recipe, step_n: int, cue: VideoCue) -> None:
+    for step in recipe.steps:
+        if step.n == step_n:
+            text = cue.cue
+            if cue.estimated_quantity:
+                text += f" (roughly {cue.estimated_quantity})"
+            if not cue.confident:
+                text += " (unclear in the video)"
+            step.cue_from_video = text

@@ -1,0 +1,167 @@
+{
+  "title": "Gajar ka Halwa",
+  "title_local": "गाजर का हलवा",
+  "summary": "Dadi's winter carrot halwa: slow-roasted red carrots cooked down in full-cream milk until the ghee shines at the edges.",
+  "servings": "6-8",
+  "total_time": "about 1 hour 15 minutes",
+  "ingredients": [
+    {
+      "name": "Red carrots",
+      "name_local": "गाजर",
+      "quantity": "1 kg",
+      "is_estimate": false,
+      "note": "Red Delhi carrots, washed, peeled and coarsely grated"
+    },
+    {
+      "name": "Ghee",
+      "name_local": "घी",
+      "quantity": "bas itna (a handful's worth)",
+      "is_estimate": true,
+      "note": null
+    },
+    {
+      "name": "Full-cream milk",
+      "name_local": "दूध",
+      "quantity": "1 litre",
+      "is_estimate": false,
+      "note": null
+    },
+    {
+      "name": "Sugar",
+      "name_local": "चीनी",
+      "quantity": "half of her small katori",
+      "is_estimate": true,
+      "note": "Not too much"
+    },
+    {
+      "name": "Cardamom powder",
+      "name_local": "इलायची",
+      "quantity": "jitna chahiye",
+      "is_estimate": true,
+      "note": null
+    },
+    {
+      "name": "Cashews and almonds",
+      "name_local": "काजू बादाम",
+      "quantity": "jitna chahiye",
+      "is_estimate": true,
+      "note": "Chopped"
+    }
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "text": "Wash, peel and coarsely grate 1 kg of red carrots.",
+      "start_sec": 5.0,
+      "end_sec": 15.0,
+      "quote": "धो के छील के कद्दूकस कर लो मोटा मोटा",
+      "heat": null,
+      "duration": null,
+      "cue_from_speech": "Grate them thick, not fine.",
+      "vague": false,
+      "vague_phrase": null,
+      "cue_from_video": null
+    },
+    {
+      "n": 2,
+      "text": "Heat ghee in a kadhai.",
+      "start_sec": 19.0,
+      "end_sec": 32.0,
+      "quote": "अब कड़ाही में घी डालो बस इतना",
+      "heat": "low",
+      "duration": null,
+      "cue_from_speech": null,
+      "vague": true,
+      "vague_phrase": "bas itna / andaaz se",
+      "cue_from_video": "She scoops about 3 heaped tablespoons of ghee, enough to coat the base of a medium kadhai."
+    },
+    {
+      "n": 3,
+      "text": "Add the grated carrots and roast on low heat, stirring, for 10-15 minutes.",
+      "start_sec": 34.0,
+      "end_sec": 55.0,
+      "quote": "धीमी आँच पे भूनो दस पंद्रह मिनट",
+      "heat": "low",
+      "duration": "10-15 min",
+      "cue_from_speech": "Keep stirring until the colour deepens and the raw smell is gone.",
+      "vague": false,
+      "vague_phrase": null,
+      "cue_from_video": null
+    },
+    {
+      "n": 4,
+      "text": "When the carrots look soft, pour in 1 litre of full-cream milk.",
+      "start_sec": 56.0,
+      "end_sec": 70.0,
+      "quote": "दूध तब डालना जब गाजर ऐसी दिखे देखो ऐसी नरम",
+      "heat": "medium",
+      "duration": null,
+      "cue_from_speech": "Carrots should be soft before the milk goes in.",
+      "vague": true,
+      "vague_phrase": "ऐसी दिखे",
+      "cue_from_video": "The carrots have shrunk to about two-thirds, look glossy and dark orange-red, and bend when pressed with the spoon."
+    },
+    {
+      "n": 5,
+      "text": "Cook until the milk has dried up, stirring now and then so it does not stick.",
+      "start_sec": 71.0,
+      "end_sec": 85.0,
+      "quote": "बीच बीच में चलाते रहना वरना नीचे लग जाएगा",
+      "heat": "medium",
+      "duration": "about 30-40 min",
+      "cue_from_speech": "Done when no liquid milk is left.",
+      "vague": false,
+      "vague_phrase": null,
+      "cue_from_video": null
+    },
+    {
+      "n": 6,
+      "text": "Add sugar, about half of a small bowl.",
+      "start_sec": 86.0,
+      "end_sec": 102.0,
+      "quote": "थोड़ी सी ज़्यादा नहीं ये वाली कटोरी आधी",
+      "heat": "medium",
+      "duration": null,
+      "cue_from_speech": "It will turn runny again after the sugar. That is normal.",
+      "vague": true,
+      "vague_phrase": "ये वाली कटोरी आधी",
+      "cue_from_video": "Her katori is a small steel bowl; half of it looks like roughly 1/3 cup of sugar."
+    },
+    {
+      "n": 7,
+      "text": "Roast again until the ghee starts separating at the edges.",
+      "start_sec": 103.0,
+      "end_sec": 111.0,
+      "quote": "जब तक घी किनारे छोड़ने ना लगे",
+      "heat": "medium",
+      "duration": null,
+      "cue_from_speech": "Ghee leaving the sides of the pan.",
+      "vague": false,
+      "vague_phrase": null,
+      "cue_from_video": null
+    },
+    {
+      "n": 8,
+      "text": "Stir in cardamom powder and chopped cashews and almonds. Serve hot.",
+      "start_sec": 112.0,
+      "end_sec": 125.0,
+      "quote": "इलायची पाउडर और काजू बादाम डाल दो जितना चाहिए",
+      "heat": null,
+      "duration": null,
+      "cue_from_speech": null,
+      "vague": false,
+      "vague_phrase": null,
+      "cue_from_video": null
+    }
+  ],
+  "tips": [
+    "Use red Delhi carrots in winter for the best colour.",
+    "Stir now and then while the milk dries, or it catches at the bottom.",
+    "Don't panic when it turns runny after the sugar; keep roasting."
+  ],
+  "open_questions": [
+    "How big is the katori you used for the sugar?",
+    "Should the milk be boiled first or added cold?",
+    "How long does the halwa keep in the fridge?"
+  ]
+}

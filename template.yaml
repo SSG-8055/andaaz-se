@@ -1,0 +1,197 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Andaaz Se - turn a recording of someone cooking into a recipe a first-timer can follow.
+  S3 upload -> Amazon Transcribe -> Strands recipe agent (Bedrock) -> video-cue agent.
+
+Parameters:
+  ModelId:
+    Type: String
+    Default: ""
+    Description: Bedrock model or inference profile id for the Strands agents. Empty = Strands default.
+  LanguageMode:
+    Type: String
+    Default: hi-IN
+    AllowedValues: [hi-IN, en-IN, auto]
+    Description: hi-IN for Hindi, en-IN for Indian English, auto to detect Hindi/English switching.
+  AllowedOrigin:
+    Type: String
+    Default: "*"
+    Description: Website origin allowed to call the API and upload, e.g. https://main.xxxx.amplifyapp.com
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [x86_64]
+    CodeUri: backend/
+    MemorySize: 1024
+    Timeout: 30
+    Environment:
+      Variables:
+        MEDIA_BUCKET: !Sub "andaaz-se-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}"
+        MODEL_ID: !Ref ModelId
+        LANGUAGE_MODE: !Ref LanguageMode
+        # Strands sends OpenTelemetry traces only when configured; keep Lambda logs quiet.
+        OTEL_SDK_DISABLED: "true"
+
+Resources:
+  MediaBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      # Fixed name so functions can reference it without a circular dependency.
+      BucketName: !Sub "andaaz-se-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          - AllowedMethods: [GET, PUT, HEAD]
+            AllowedOrigins: [!Ref AllowedOrigin]
+            AllowedHeaders: ["*"]
+            MaxAge: 3000
+      LifecycleConfiguration:
+        Rules:
+          - Id: expire-frames
+            Status: Enabled
+            Prefix: frames/
+            ExpirationInDays: 30
+
+  HttpApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      CorsConfiguration:
+        AllowOrigins: [!Ref AllowedOrigin]
+        AllowMethods: [GET, POST, OPTIONS]
+        AllowHeaders: [content-type]
+        MaxAge: 600
+
+  ApiFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: andaaz.handlers.api
+      Timeout: 15
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Sub "andaaz-se-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}"
+      Events:
+        CreateUpload:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /uploads, Method: POST }
+        ListRecipes:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: /recipes, Method: GET }
+        GetRecipe:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}", Method: GET }
+        CreateFrameUploads:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}/frames", Method: POST }
+
+  StartTranscriptionFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: andaaz.handlers.start_transcription
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Sub "andaaz-se-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}"
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:StartTranscriptionJob, transcribe:GetTranscriptionJob]
+              Resource: "*"
+      Events:
+        VideoUploaded:
+          Type: S3
+          Properties:
+            Bucket: !Ref MediaBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - { Name: prefix, Value: uploads/ }
+
+  TranscriptionFailedFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: andaaz.handlers.transcription_failed
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Sub "andaaz-se-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}"
+        - Statement:
+            - Effect: Allow
+              Action: [transcribe:GetTranscriptionJob]
+              Resource: "*"
+      Events:
+        JobFailed:
+          Type: EventBridgeRule
+          Properties:
+            Pattern:
+              source: [aws.transcribe]
+              detail-type: [Transcribe Job State Change]
+              detail:
+                TranscriptionJobStatus: [FAILED]
+                TranscriptionJobName: [{ prefix: andaaz- }]
+
+  WriteRecipeFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: andaaz.handlers.write_recipe
+      Timeout: 600
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Sub "andaaz-se-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}"
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+            # Lets Bedrock enable a marketplace model on first use.
+            - Effect: Allow
+              Action: [aws-marketplace:ViewSubscriptions, aws-marketplace:Subscribe]
+              Resource: "*"
+      Events:
+        TranscriptWritten:
+          Type: S3
+          Properties:
+            Bucket: !Ref MediaBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - { Name: prefix, Value: transcripts/ }
+                  - { Name: suffix, Value: .json }
+
+  ReadVideoCuesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: andaaz.handlers.read_video_cues
+      Timeout: 600
+      Policies:
+        - S3CrudPolicy:
+            BucketName: !Sub "andaaz-se-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}"
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+            # Lets Bedrock enable a marketplace model on first use.
+            - Effect: Allow
+              Action: [aws-marketplace:ViewSubscriptions, aws-marketplace:Subscribe]
+              Resource: "*"
+      Events:
+        FramesReady:
+          Type: S3
+          Properties:
+            Bucket: !Ref MediaBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - { Name: prefix, Value: frames/ }
+                  - { Name: suffix, Value: ready.json }
+
+Outputs:
+  ApiUrl:
+    Description: Put this in frontend/config.js
+    Value: !Sub "https://${HttpApi}.execute-api.${AWS::Region}.amazonaws.com"
+  MediaBucketName:
+    Value: !Ref MediaBucket

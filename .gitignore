@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.aws-sam/
+samconfig.toml
+out/
+.env
+.DS_Store
+*.mov
+*.mp4
+!samples/*.mp4

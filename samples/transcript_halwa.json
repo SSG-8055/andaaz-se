@@ -1,0 +1,2122 @@
+{
+ "jobName": "andaaz-sample",
+ "status": "COMPLETED",
+ "results": {
+  "transcripts": [
+   {
+    "transcript": "दादी आज गाजर का हलवा सिखाओ। हाँ बेटा देखो पहले एक किलो गाजर लो लाल वाली दिल्ली की गाजर। इनको धो के छील के कद्दूकस कर लो मोटा मोटा। अब कड़ाही में घी डालो बस इतना। कितना दादी चम्मच से? अंदाज़ से बेटा इतना जितना हाथ में आए। गाजर डालो और धीमी आँच पे भूनो दस पंद्रह मिनट। देखो जब तक रंग गहरा ना हो जाए और कच्ची खुशबू ना जाए तब तक चलाते रहो। अब दूध डालो एक लीटर फुल क्रीम वाला। दूध तब डालना जब गाजर ऐसी दिखे देखो ऐसी नरम। अब इसको पकने दो जब तक दूध सूख ना जाए बीच बीच में चलाते रहना वरना नीचे लग जाएगा। अब चीनी डालो थोड़ी सी ज़्यादा नहीं ये वाली कटोरी आधी। चीनी डालते ही ये फिर से पतला हो जाएगा घबराना मत। फिर से भूनो जब तक घी किनारे छोड़ने ना लगे। आखिर में इलायची पाउडर और काजू बादाम डाल दो जितना चाहिए। बस हो गया? हाँ बस गरम गरम खाओ।"
+   }
+  ],
+  "items": [
+   {
+    "type": "pronunciation",
+    "start_time": "2.00",
+    "end_time": "2.37",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दादी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "2.42",
+    "end_time": "2.79",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "आज"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "2.84",
+    "end_time": "3.21",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "गाजर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "3.26",
+    "end_time": "3.63",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "का"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "3.68",
+    "end_time": "4.05",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "हलवा"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "4.10",
+    "end_time": "4.47",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "सिखाओ"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "5.00",
+    "end_time": "5.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "हाँ"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "5.42",
+    "end_time": "5.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "बेटा"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "5.84",
+    "end_time": "6.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "देखो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "6.26",
+    "end_time": "6.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "पहले"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "6.68",
+    "end_time": "7.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "एक"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "7.10",
+    "end_time": "7.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "किलो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "7.52",
+    "end_time": "7.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "गाजर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "7.94",
+    "end_time": "8.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "लो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "8.36",
+    "end_time": "8.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "लाल"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "8.78",
+    "end_time": "9.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "वाली"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "9.20",
+    "end_time": "9.57",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दिल्ली"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "9.62",
+    "end_time": "9.99",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "की"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "10.04",
+    "end_time": "10.41",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "गाजर"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "11.00",
+    "end_time": "11.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "इनको"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "11.42",
+    "end_time": "11.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "धो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "11.84",
+    "end_time": "12.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "के"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "12.26",
+    "end_time": "12.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "छील"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "12.68",
+    "end_time": "13.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "के"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "13.10",
+    "end_time": "13.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "कद्दूकस"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "13.52",
+    "end_time": "13.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "कर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "13.94",
+    "end_time": "14.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "लो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "14.36",
+    "end_time": "14.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "मोटा"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "14.78",
+    "end_time": "15.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "मोटा"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "19.00",
+    "end_time": "19.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "अब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "19.42",
+    "end_time": "19.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "कड़ाही"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "19.84",
+    "end_time": "20.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "में"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "20.26",
+    "end_time": "20.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "घी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "20.68",
+    "end_time": "21.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "डालो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "21.10",
+    "end_time": "21.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "बस"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "21.52",
+    "end_time": "21.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "इतना"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "25.00",
+    "end_time": "25.37",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "कितना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "25.42",
+    "end_time": "25.79",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दादी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "25.84",
+    "end_time": "26.21",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "चम्मच"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "26.26",
+    "end_time": "26.63",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "से"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "?"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "28.00",
+    "end_time": "28.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "अंदाज़"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "28.42",
+    "end_time": "28.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "से"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "28.84",
+    "end_time": "29.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "बेटा"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "29.26",
+    "end_time": "29.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "इतना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "29.68",
+    "end_time": "30.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जितना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "30.10",
+    "end_time": "30.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "हाथ"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "30.52",
+    "end_time": "30.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "में"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "30.94",
+    "end_time": "31.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "आए"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "34.00",
+    "end_time": "34.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "गाजर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "34.42",
+    "end_time": "34.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "डालो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "34.84",
+    "end_time": "35.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "और"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "35.26",
+    "end_time": "35.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "धीमी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "35.68",
+    "end_time": "36.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "आँच"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "36.10",
+    "end_time": "36.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "पे"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "36.52",
+    "end_time": "36.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "भूनो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "36.94",
+    "end_time": "37.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दस"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "37.36",
+    "end_time": "37.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "पंद्रह"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "37.78",
+    "end_time": "38.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "मिनट"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "44.00",
+    "end_time": "44.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "देखो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "44.42",
+    "end_time": "44.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "44.84",
+    "end_time": "45.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "तक"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "45.26",
+    "end_time": "45.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "रंग"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "45.68",
+    "end_time": "46.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "गहरा"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "46.10",
+    "end_time": "46.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "46.52",
+    "end_time": "46.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "हो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "46.94",
+    "end_time": "47.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जाए"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "47.36",
+    "end_time": "47.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "और"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "47.78",
+    "end_time": "48.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "कच्ची"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "48.20",
+    "end_time": "48.57",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "खुशबू"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "48.62",
+    "end_time": "48.99",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "49.04",
+    "end_time": "49.41",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जाए"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "49.46",
+    "end_time": "49.83",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "तब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "49.88",
+    "end_time": "50.25",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "तक"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "50.30",
+    "end_time": "50.67",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "चलाते"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "50.72",
+    "end_time": "51.09",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "रहो"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "56.00",
+    "end_time": "56.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "अब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "56.42",
+    "end_time": "56.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दूध"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "56.84",
+    "end_time": "57.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "डालो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "57.26",
+    "end_time": "57.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "एक"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "57.68",
+    "end_time": "58.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "लीटर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "58.10",
+    "end_time": "58.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "फुल"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "58.52",
+    "end_time": "58.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "क्रीम"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "58.94",
+    "end_time": "59.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "वाला"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "63.00",
+    "end_time": "63.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दूध"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "63.42",
+    "end_time": "63.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "तब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "63.84",
+    "end_time": "64.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "डालना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "64.26",
+    "end_time": "64.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "64.68",
+    "end_time": "65.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "गाजर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "65.10",
+    "end_time": "65.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ऐसी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "65.52",
+    "end_time": "65.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दिखे"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "65.94",
+    "end_time": "66.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "देखो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "66.36",
+    "end_time": "66.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ऐसी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "66.78",
+    "end_time": "67.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "नरम"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "71.00",
+    "end_time": "71.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "अब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "71.42",
+    "end_time": "71.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "इसको"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "71.84",
+    "end_time": "72.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "पकने"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "72.26",
+    "end_time": "72.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "72.68",
+    "end_time": "73.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "73.10",
+    "end_time": "73.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "तक"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "73.52",
+    "end_time": "73.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दूध"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "73.94",
+    "end_time": "74.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "सूख"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "74.36",
+    "end_time": "74.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "74.78",
+    "end_time": "75.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जाए"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "75.20",
+    "end_time": "75.57",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "बीच"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "75.62",
+    "end_time": "75.99",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "बीच"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "76.04",
+    "end_time": "76.41",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "में"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "76.46",
+    "end_time": "76.83",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "चलाते"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "76.88",
+    "end_time": "77.25",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "रहना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "77.30",
+    "end_time": "77.67",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "वरना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "77.72",
+    "end_time": "78.09",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "नीचे"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "78.14",
+    "end_time": "78.51",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "लग"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "78.56",
+    "end_time": "78.93",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जाएगा"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "86.00",
+    "end_time": "86.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "अब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "86.42",
+    "end_time": "86.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "चीनी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "86.84",
+    "end_time": "87.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "डालो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "87.26",
+    "end_time": "87.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "थोड़ी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "87.68",
+    "end_time": "88.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "सी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "88.10",
+    "end_time": "88.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ज़्यादा"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "88.52",
+    "end_time": "88.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "नहीं"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "88.94",
+    "end_time": "89.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ये"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "89.36",
+    "end_time": "89.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "वाली"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "89.78",
+    "end_time": "90.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "कटोरी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "90.20",
+    "end_time": "90.57",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "आधी"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "95.00",
+    "end_time": "95.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "चीनी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "95.42",
+    "end_time": "95.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "डालते"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "95.84",
+    "end_time": "96.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ही"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "96.26",
+    "end_time": "96.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ये"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "96.68",
+    "end_time": "97.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "फिर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "97.10",
+    "end_time": "97.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "से"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "97.52",
+    "end_time": "97.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "पतला"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "97.94",
+    "end_time": "98.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "हो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "98.36",
+    "end_time": "98.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जाएगा"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "98.78",
+    "end_time": "99.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "घबराना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "99.20",
+    "end_time": "99.57",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "मत"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "103.00",
+    "end_time": "103.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "फिर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "103.42",
+    "end_time": "103.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "से"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "103.84",
+    "end_time": "104.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "भूनो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "104.26",
+    "end_time": "104.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जब"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "104.68",
+    "end_time": "105.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "तक"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "105.10",
+    "end_time": "105.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "घी"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "105.52",
+    "end_time": "105.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "किनारे"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "105.94",
+    "end_time": "106.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "छोड़ने"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "106.36",
+    "end_time": "106.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "ना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "106.78",
+    "end_time": "107.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "लगे"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "112.00",
+    "end_time": "112.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "आखिर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "112.42",
+    "end_time": "112.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "में"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "112.84",
+    "end_time": "113.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "इलायची"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "113.26",
+    "end_time": "113.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "पाउडर"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "113.68",
+    "end_time": "114.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "और"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "114.10",
+    "end_time": "114.47",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "काजू"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "114.52",
+    "end_time": "114.89",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "बादाम"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "114.94",
+    "end_time": "115.31",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "डाल"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "115.36",
+    "end_time": "115.73",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "दो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "115.78",
+    "end_time": "116.15",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "जितना"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "116.20",
+    "end_time": "116.57",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "चाहिए"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "121.00",
+    "end_time": "121.37",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "बस"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "121.42",
+    "end_time": "121.79",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "हो"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "121.84",
+    "end_time": "122.21",
+    "speaker_label": "spk_1",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "गया"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "?"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "123.00",
+    "end_time": "123.37",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "हाँ"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "123.42",
+    "end_time": "123.79",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "बस"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "123.84",
+    "end_time": "124.21",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "गरम"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "124.26",
+    "end_time": "124.63",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "गरम"
+     }
+    ]
+   },
+   {
+    "type": "pronunciation",
+    "start_time": "124.68",
+    "end_time": "125.05",
+    "speaker_label": "spk_0",
+    "alternatives": [
+     {
+      "confidence": "0.93",
+      "content": "खाओ"
+     }
+    ]
+   },
+   {
+    "type": "punctuation",
+    "alternatives": [
+     {
+      "confidence": "0.0",
+      "content": "।"
+     }
+    ]
+   }
+  ]
+ }
+}

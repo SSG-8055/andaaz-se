@@ -1,0 +1,390 @@
+// Andaaz Se frontend. Plain JavaScript, no build step.
+// All text coming from the API or the model is inserted with textContent, never as HTML.
+
+const API = (window.ANDAAZ_API || "").replace(/\/$/, "");
+const app = document.getElementById("app");
+let stopPolling = () => {};
+
+// ---------- tiny DOM helper ----------
+function h(tag, attrs = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === null || v === undefined || v === false) continue;
+    if (k === "class") el.className = v;
+    else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of children.flat()) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(c instanceof Node ? c : document.createTextNode(String(c)));
+  }
+  return el;
+}
+
+const fmtTime = (s) => {
+  s = Math.max(0, Math.round(s || 0));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function api(path, options = {}) {
+  const res = await fetch(API + path, {
+    ...options,
+    headers: { "content-type": "application/json", ...(options.headers || {}) },
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
+  return body;
+}
+
+// ---------- router ----------
+function route() {
+  stopPolling();
+  window.scrollTo(0, 0);
+  const hash = location.hash || "#/";
+  const m = hash.match(/^#\/r\/([a-f0-9]{12})$/);
+  if (m) return showRecipePage(m[1]);
+  if (hash === "#/demo") return showDemo();
+  return showHome();
+}
+
+// ---------- home ----------
+function showHome() {
+  app.replaceChildren(
+    h("section", { class: "hero" },
+      h("p", { class: "eyebrow" }, "Dadi never measured. Now you don't have to guess."),
+      h("h1", {}, "Turn the way they cook into a recipe you can follow."),
+      h("p", { class: "lede" },
+        "Record someone you love cooking and talking. Andaaz Se listens to the running commentary, " +
+        "writes clear steps, keeps their own words, and uses the video to explain every “thoda sa” and “bas itna”."),
+    ),
+    API ? uploadCard() : h("section", { class: "card notice" },
+      h("h2", {}, "Demo mode"),
+      h("p", {}, "The backend isn't connected yet. Deploy it, then paste the API URL into frontend/config.js."),
+      h("a", { class: "btn", href: "#/demo" }, "Open the sample recipe")),
+    howItWorks(),
+    API ? recentList() : null,
+  );
+}
+
+function howItWorks() {
+  const items = [
+    ["1", "Record", "Prop up a phone while they cook. Ask questions out loud."],
+    ["2", "Listen", "Amazon Transcribe turns the Hindi or Hinglish commentary into timed text."],
+    ["3", "Write", "A Strands agent writes steps, keeps the sensory cues and flags every vague moment."],
+    ["4", "Watch", "For each vague step, frames from the video show what “itna” actually looks like."],
+  ];
+  return h("section", { class: "how" },
+    items.map(([n, t, d]) => h("div", { class: "how-item" },
+      h("span", { class: "how-n" }, n), h("h3", {}, t), h("p", {}, d))));
+}
+
+function uploadCard() {
+  const file = h("input", { type: "file", id: "file", accept: "video/*,audio/*", required: true });
+  const dish = h("input", { type: "text", id: "dish", placeholder: "Gajar ka halwa", maxlength: 80 });
+  const cook = h("input", { type: "text", id: "cook", placeholder: "Dadi", maxlength: 80 });
+  const bar = h("div", { class: "bar-fill" });
+  const progress = h("div", { class: "bar", hidden: true }, bar);
+  const msg = h("p", { class: "msg" });
+  const button = h("button", { class: "btn", type: "submit" }, "Make the recipe");
+  const hint = h("p", { class: "hint" }, "MP4, WebM, M4A, MP3 or WAV. iPhone .mov: convert to MP4 first.");
+
+  file.addEventListener("change", () => {
+    const f = file.files[0];
+    hint.textContent = f ? `${f.name} · ${(f.size / 1e6).toFixed(1)} MB` : "";
+    if (f && /\.mov$/i.test(f.name)) {
+      hint.textContent += " · .mov may not work with Transcribe. Convert with: ffmpeg -i in.mov -c copy out.mp4";
+    }
+  });
+
+  const form = h("form", { class: "card upload" },
+    h("h2", {}, "Upload a cooking video"),
+    h("label", { class: "drop", for: "file" },
+      h("span", { class: "drop-title" }, "Choose a video"),
+      file, hint),
+    h("div", { class: "row" },
+      h("label", {}, h("span", {}, "What are they making? (optional)"), dish),
+      h("label", {}, h("span", {}, "Who is cooking? (optional)"), cook)),
+    button, progress, msg);
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = file.files[0];
+    if (!f) return;
+    button.disabled = true;
+    msg.textContent = "Getting ready…";
+    try {
+      const contentType = f.type || "video/mp4";
+      const up = await api("/uploads", {
+        method: "POST",
+        body: JSON.stringify({ contentType, dish: dish.value, cook: cook.value }),
+      });
+      progress.hidden = false;
+      msg.textContent = "Uploading…";
+      await putWithProgress(up.uploadUrl, f, up.contentType, (p) => (bar.style.width = `${p}%`));
+      location.hash = `#/r/${up.id}`;
+    } catch (err) {
+      msg.textContent = `Upload failed: ${err.message}`;
+      button.disabled = false;
+    }
+  });
+  return form;
+}
+
+function putWithProgress(url, body, contentType, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", url);
+    xhr.setRequestHeader("Content-Type", contentType);
+    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress((e.loaded / e.total) * 100);
+    xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error(`S3 said ${xhr.status}`)));
+    xhr.onerror = () => reject(new Error("network error (check the bucket CORS setting)"));
+    xhr.send(body);
+  });
+}
+
+function recentList() {
+  const list = h("ul", { class: "recent-list" }, h("li", { class: "muted" }, "Loading…"));
+  api("/recipes")
+    .then(({ recipes }) => {
+      if (!recipes.length) return list.replaceChildren(h("li", { class: "muted" }, "Nothing yet. Your recipes will show up here."));
+      list.replaceChildren(...recipes.map((r) => h("li", {},
+        h("a", { href: `#/r/${r.id}` }, r.title || r.dish || "Untitled recipe"),
+        h("span", { class: `pill pill-${r.status}` }, STAGE_LABEL[r.status] || r.status))));
+    })
+    .catch(() => list.replaceChildren(h("li", { class: "muted" }, "Couldn't load recent recipes.")));
+  return h("section", { class: "recent" }, h("h2", {}, "Recent recipes"), list);
+}
+
+// ---------- recipe page (live) ----------
+const STAGES = ["uploading", "transcribing", "writing", "ready"];
+const STAGE_LABEL = {
+  uploading: "Uploading",
+  transcribing: "Listening",
+  writing: "Writing the recipe",
+  ready: "Ready",
+  failed: "Failed",
+};
+
+function showRecipePage(id) {
+  let alive = true;
+  stopPolling = () => (alive = false);
+  const holder = h("div", {}, h("p", { class: "muted center" }, "Loading…"));
+  app.replaceChildren(holder);
+
+  (async () => {
+    let rendered = null;
+    for (let i = 0; alive; i++) {
+      let data;
+      try {
+        data = await api(`/recipes/${id}`);
+      } catch (err) {
+        holder.replaceChildren(h("section", { class: "card" }, h("h2", {}, "Couldn't load this recipe"), h("p", {}, err.message)));
+        return;
+      }
+      const st = data.status;
+      if (st.status === "failed") {
+        holder.replaceChildren(h("section", { class: "card error" },
+          h("h2", {}, "Something went wrong"), h("p", {}, st.error || "Unknown error"),
+          h("a", { class: "btn", href: "#/" }, "Try another video")));
+        return;
+      }
+      if (st.status !== "ready") {
+        holder.replaceChildren(progressView(st));
+        await sleep(4000);
+        continue;
+      }
+      if (!rendered) {
+        rendered = renderRecipe(data.recipe, { videoUrl: data.videoUrl, cook: st.cook });
+        holder.replaceChildren(rendered.el);
+        startVideoCues(id, data, rendered).catch((err) => rendered.setCueStatus(`Couldn't read the video: ${err.message}`));
+      } else {
+        rendered.updateCues(data.recipe, st);
+      }
+      if (st.cues === "done" || st.cues === "failed" || !(st.vague_steps || []).length) return;
+      await sleep(5000);
+    }
+  })();
+}
+
+function progressView(st) {
+  const current = STAGES.indexOf(st.status);
+  return h("section", { class: "card progress-card" },
+    h("h2", {}, st.dish ? `Making “${st.dish}”` : "Making your recipe"),
+    h("ol", { class: "stages" },
+      STAGES.map((s, i) => h("li", { class: i < current ? "done" : i === current ? "now" : "" }, STAGE_LABEL[s]))),
+    h("p", { class: "muted" },
+      st.status === "transcribing" ? "Listening to every word. This takes about as long as the video." :
+      st.status === "writing" ? "Turning the commentary into steps. Usually under a minute." :
+      "Waiting for the upload to finish…"));
+}
+
+// Grab frames in the browser for each vague step, show them right away,
+// then upload them so the video-cue agent can describe what to look for.
+async function startVideoCues(id, data, rendered) {
+  const st = data.status;
+  const vague = (data.recipe.steps || []).filter((s) => (st.vague_steps || []).includes(s.n));
+  if (!vague.length || !data.videoUrl) return;
+
+  const frames = await captureFrames(data.videoUrl, vague);
+  for (const step of vague) rendered.showFrames(step.n, frames.filter((f) => f.step === step.n));
+
+  if (st.cues) return; // already requested earlier
+  rendered.setCueStatus("Reading the video for the vague steps…");
+  const plan = await api(`/recipes/${id}/frames`, {
+    method: "POST",
+    body: JSON.stringify({ frames: frames.map(({ step, index }) => ({ step, index })) }),
+  });
+  const byKey = new Map(frames.map((f) => [`${f.step}-${f.index}`, f]));
+  const manifest = { steps: {} };
+  await Promise.all(plan.frames.map(async (p) => {
+    const f = byKey.get(`${p.step}-${p.index}`);
+    await fetch(p.url, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: f.blob });
+    (manifest.steps[p.step] ||= []).push(p.key);
+  }));
+  for (const k of Object.keys(manifest.steps)) manifest.steps[k].sort();
+  await fetch(plan.readyUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(manifest) });
+}
+
+function captureFrames(url, steps) {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement("video");
+    video.crossOrigin = "anonymous";
+    video.muted = true;
+    video.preload = "auto";
+    video.src = url;
+    const canvas = document.createElement("canvas");
+    const out = [];
+    const jobs = steps.flatMap((s) => {
+      const span = Math.max((s.end_sec || s.start_sec) - s.start_sec, 1);
+      return [0.15, 0.5, 0.85].map((p, index) => ({ step: s.n, index, t: s.start_sec + span * p }));
+    });
+
+    const seek = (t) => new Promise((ok, fail) => {
+      const timer = setTimeout(() => fail(new Error("video seek timed out")), 10000);
+      video.addEventListener("seeked", () => { clearTimeout(timer); ok(); }, { once: true });
+      video.currentTime = Math.min(t, (video.duration || t) - 0.1);
+    });
+
+    video.addEventListener("error", () => reject(new Error("the video could not be loaded")), { once: true });
+    video.addEventListener("loadedmetadata", async () => {
+      try {
+        const w = Math.min(640, video.videoWidth || 640);
+        canvas.width = w;
+        canvas.height = Math.round((video.videoHeight / video.videoWidth) * w) || 360;
+        const ctx = canvas.getContext("2d");
+        for (const job of jobs) {
+          await seek(job.t);
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const blob = await new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.8));
+          out.push({ ...job, blob, src: URL.createObjectURL(blob) });
+        }
+        resolve(out);
+      } catch (err) {
+        reject(err);
+      }
+    }, { once: true });
+  });
+}
+
+// ---------- demo ----------
+async function showDemo() {
+  const recipe = await fetch("demo-recipe.json").then((r) => r.json());
+  const view = renderRecipe(recipe, { cook: "Dadi", demo: true });
+  app.replaceChildren(
+    h("p", { class: "demo-banner" }, "Sample recipe made from a short Hindi recording. Upload your own video to get one like it."),
+    view.el);
+}
+
+// ---------- recipe view ----------
+function renderRecipe(recipe, { videoUrl, cook, demo } = {}) {
+  const cookName = cook || "The cook";
+  const video = videoUrl ? h("video", { src: videoUrl, controls: true, playsinline: true, preload: "metadata", crossorigin: "anonymous" }) : null;
+  const cueStatus = h("p", { class: "cue-status muted" });
+  const stepEls = new Map();
+
+  const seekTo = (t) => {
+    if (!video) return;
+    video.currentTime = t;
+    video.play().catch(() => {});
+    video.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const meta = [recipe.servings && `Serves ${recipe.servings}`, recipe.total_time].filter(Boolean);
+
+  const header = h("header", { class: "recipe-head" },
+    h("h1", {}, recipe.title, recipe.title_local ? h("span", { class: "local" }, recipe.title_local) : null),
+    recipe.summary ? h("p", { class: "lede" }, recipe.summary) : null,
+    h("div", { class: "meta" },
+      meta.map((m) => h("span", { class: "chip" }, m)),
+      h("button", { class: "btn ghost no-print", onclick: () => window.print() }, "Print recipe card")));
+
+  const ingredients = h("section", { class: "card ingredients" },
+    h("h2", {}, "Ingredients"),
+    h("ul", {}, (recipe.ingredients || []).map((i) => h("li", {},
+      h("span", { class: "ing-name" }, i.name, i.name_local ? h("span", { class: "local small" }, ` ${i.name_local}`) : null),
+      h("span", { class: "ing-qty" }, i.quantity || "?",
+        i.is_estimate ? h("span", { class: "badge", title: "No exact measure given" }, "andaaz se") : null),
+      i.note ? h("span", { class: "ing-note" }, i.note) : null))));
+
+  const steps = h("ol", { class: "steps" }, (recipe.steps || []).map((s) => {
+    const frames = h("div", { class: "frames" },
+      s.vague && demo ? h("div", { class: "frame-placeholder" }, "Frames from your video appear here") : null);
+    const videoCue = h("p", { class: "cue video-cue", hidden: !s.cue_from_video },
+      h("strong", {}, "Seen in the video: "), h("span", {}, s.cue_from_video || ""));
+    stepEls.set(s.n, { frames, videoCue });
+    return h("li", { class: `step${s.vague ? " vague" : ""}` },
+      h("div", { class: "step-n" }, s.n),
+      h("div", { class: "step-body" },
+        h("p", { class: "step-text" }, s.text),
+        h("div", { class: "step-meta" },
+          s.heat ? h("span", { class: "chip" }, `${s.heat} heat`) : null,
+          s.duration ? h("span", { class: "chip" }, s.duration) : null,
+          video ? h("button", { class: "chip time no-print", onclick: () => seekTo(s.start_sec) }, `▶ ${fmtTime(s.start_sec)}`) :
+            h("span", { class: "chip time" }, fmtTime(s.start_sec))),
+        s.quote ? h("blockquote", {}, h("span", { class: "who" }, `${cookName}: `), h("span", { class: "local" }, `“${s.quote}”`)) : null,
+        s.cue_from_speech ? h("p", { class: "cue" }, h("strong", {}, "Look for: "), s.cue_from_speech) : null,
+        s.vague ? h("p", { class: "vague-note" }, h("span", { class: "badge" }, "andaaz se"), ` ${cookName} showed this instead of saying it`, s.vague_phrase ? ` (“${s.vague_phrase}”)` : "", ".") : null,
+        frames, videoCue));
+  }));
+
+  const extras = h("div", { class: "extras" },
+    (recipe.tips || []).length ? h("section", { class: "card" }, h("h2", {}, `${cookName}'s tips`), h("ul", {}, recipe.tips.map((t) => h("li", {}, t)))) : null,
+    (recipe.open_questions || []).length ? h("section", { class: "card ask" }, h("h2", {}, `Ask ${cookName === "The cook" ? "them" : cookName} next time`), h("ul", {}, recipe.open_questions.map((q) => h("li", {}, q)))) : null);
+
+  const el = h("article", { class: "recipe" },
+    header,
+    h("div", { class: "recipe-grid" },
+      h("aside", { class: "side" }, video ? h("div", { class: "video-wrap no-print" }, video) : null, ingredients),
+      h("section", { class: "main" }, h("h2", {}, "Steps"), cueStatus, steps, extras)));
+
+  return {
+    el,
+    showFrames(n, frames) {
+      const target = stepEls.get(n);
+      if (!target) return;
+      target.frames.replaceChildren(...frames.map((f) =>
+        h("button", { class: "frame no-print", title: `Jump to ${fmtTime(f.t)}`, onclick: () => seekTo(f.t) },
+          h("img", { src: f.src, alt: `Video frame at ${fmtTime(f.t)}` }), h("span", {}, fmtTime(f.t)))));
+    },
+    setCueStatus(text) {
+      cueStatus.textContent = text;
+    },
+    updateCues(newRecipe, st) {
+      for (const s of newRecipe.steps || []) {
+        const target = stepEls.get(s.n);
+        if (target && s.cue_from_video) {
+          target.videoCue.hidden = false;
+          target.videoCue.lastChild.textContent = s.cue_from_video;
+        }
+      }
+      cueStatus.textContent =
+        st.cues === "done" ? "" :
+        st.cues === "failed" ? "Couldn't read the video for cues." :
+        "Reading the video for the vague steps…";
+    },
+  };
+}
+
+window.addEventListener("hashchange", route);
+route();
