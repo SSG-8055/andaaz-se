@@ -1,0 +1,9 @@
+// AWS Amplify hosting for the static site in frontend/. The backend deploys separately (template.yaml).
+{
+  "name": "andaaz-se",
+  "deploy": {
+    "install": "cd frontend && npm install",
+    "build": "cd frontend && npm run build",
+    "output_directory": "frontend/dist"
+  }
+}
