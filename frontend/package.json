@@ -2,6 +2,6 @@
   "name": "andaaz-se-frontend",
   "private": true,
   "scripts": {
-    "build": "mkdir -p dist && cp index.html app.js style.css config.js demo-recipe.json dist/"
+    "build": "mkdir -p dist && cp index.html *.js style.css demo-recipe.json dist/"
   }
 }

@@ -55,6 +55,10 @@ A failed Transcribe job is caught by an EventBridge rule, so the app shows a rea
 
 Like the rest of the API, notes have no sign-in yet: anyone with the API URL can read or change them.
 
+**Cooking for more people?** Pick ½×, 2× or 3× above the ingredients. Plain numbers are scaled ("1 kg" becomes "2 kg"). Vague amounts keep her words ("2× bas itna"), because scaling must not invent a measure either. Step text and times stay as recorded, and the app says so.
+
+**Share** sends the recipe as text with a link, through the phone's share sheet (WhatsApp, Messages and so on) or the clipboard. There is no sign-in, so anyone with the link can open the recipe and its video.
+
 ## Repository layout
 
 ```
@@ -69,7 +73,7 @@ backend/andaaz/
   handlers.py            Lambda entry points
   cli.py                 run everything from your laptop
 backend/tests/           pytest (fake S3 via moto, fake agents; no AWS needed)
-frontend/                static site: index.html, app.js, cook.js (cook mode), notes.js (your andaaz), style.css, config.js
+frontend/                static site: index.html, app.js, cook.js (cook mode), notes.js (your andaaz), scale.js (servings), share.js, style.css, config.js
 samples/                 sample Hindi transcript + the recipe it produces (used by demo mode)
 ```
 
@@ -79,7 +83,7 @@ samples/                 sample Hindi transcript + the recipe it produces (used 
 
 - An AWS account and the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), signed in (`aws configure`).
 - The [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).
-- Python 3.12 (or Docker, then use `sam build --use-container`).
+- Python 3.14 (or Docker, then use `sam build --use-container`).
 - Bedrock model access. Use **us-east-1** or **us-west-2**. Open the Bedrock console in that region and make sure you can use an Anthropic Claude model (first-time Anthropic use may ask for a short use-case form). By default Strands uses `global.anthropic.claude-sonnet-4-6`. To use another model, pass `ModelId` when deploying.
 
 ### 1. Try the frontend with no backend
@@ -159,7 +163,7 @@ For a 10-minute video: Transcribe bills per second of audio, plus one Bedrock ca
 ## What's next
 
 - Sign-in with Amazon Cognito so families keep private recipe books.
-- Share a recipe card by link, and export to PDF.
+- Export a recipe card to PDF.
 - Speaker naming ("Dadi" vs "me") instead of `spk_0`.
 - Feed the family's notes back to the recipe agent, so the next version starts from them.
 

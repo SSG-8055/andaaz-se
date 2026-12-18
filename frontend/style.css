@@ -132,6 +132,14 @@ blockquote .who { font-family: var(--sans); font-size: .8rem; color: var(--muted
   .step { break-inside: avoid; }
 }
 
+/* ---------- scaling and sharing ---------- */
+.scale { display: flex; gap: 6px; margin-bottom: 8px; }
+.scale .chip { min-width: 48px; padding: 6px 12px; text-align: center; }
+.scale .chip[aria-pressed=true] { background: var(--gajar); border-color: var(--gajar); color: #fff; }
+.scale-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--ghee); font-size: 1rem; }
+.scale-note[hidden], .chip[hidden], .share-status:empty { display: none; }
+.share-status { margin: 10px 0 0; }
+
 /* ---------- your andaaz ---------- */
 .link { background: none; border: 0; padding: 4px 0; color: var(--gajar); font: 600 .92rem var(--sans); cursor: pointer; text-decoration: underline; }
 .note { margin: 8px 0; }

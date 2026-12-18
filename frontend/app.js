@@ -300,6 +300,7 @@ async function showDemo() {
 function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
   const cookName = cook || "The cook";
   const video = videoUrl ? h("video", { src: videoUrl, controls: true, playsinline: true, preload: "metadata", crossorigin: "anonymous" }) : null;
+  let scale = 1;
   const cueStatus = h("p", { class: "cue-status muted" });
   const stepEls = new Map();
   const stepFrames = new Map();
@@ -309,7 +310,7 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
   const freshVideoUrl = async () => (await api(`/recipes/${id}`)).videoUrl;
   const startCooking = () => {
     if (video) video.pause();
-    openCookMode({ recipe, videoUrl, freshVideoUrl, cookName, notes, framesFor: (n) => stepFrames.get(n) || [] });
+    openCookMode({ recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor: (n) => stepFrames.get(n) || [] });
   };
 
   const seekTo = (t) => {
@@ -319,23 +320,44 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
     video.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
-  const meta = [recipe.servings && `Serves ${recipe.servings}`, recipe.total_time].filter(Boolean);
+  // Everything that changes when cooking for more or fewer people.
+  const serves = h("span", { class: "chip", hidden: !recipe.servings });
+  const ingredientList = h("ul");
+  const scaleNote = h("p", { class: "scale-note", hidden: true });
+  const scaleButtons = SCALES.map((f) => h("button", { class: "chip", type: "button", onclick: () => setScale(f) }, fmtScale(f)));
+  const setScale = (factor) => {
+    scale = factor;
+    scaleButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(SCALES[i] === scale)));
+    serves.textContent = `Serves ${scaleQuantity(recipe.servings, scale)}`;
+    scaleNote.hidden = scale === 1;
+    scaleNote.textContent = `Making ${fmtScale(scale)}. ${SCALE_WARNING}`;
+    ingredientList.replaceChildren(...(recipe.ingredients || []).map((i) => h("li", {},
+      h("span", { class: "ing-name" }, i.name, i.name_local ? h("span", { class: "local small" }, ` ${i.name_local}`) : null),
+      h("span", { class: "ing-qty" }, scaleQuantity(i.quantity, scale) || "?",
+        i.is_estimate ? h("span", { class: "badge", title: "No exact measure given" }, "andaaz se") : null),
+      i.note ? h("span", { class: "ing-note" }, i.note) : null)));
+  };
+  setScale(1);
+
+  const shareStatus = h("p", { class: "share-status muted no-print", role: "status" });
+  const share = async () => {
+    shareStatus.textContent = await shareRecipe(recipe, cookName, scale);
+  };
 
   const header = h("header", { class: "recipe-head" },
     h("h1", {}, recipe.title, recipe.title_local ? h("span", { class: "local" }, recipe.title_local) : null),
     recipe.summary ? h("p", { class: "lede" }, recipe.summary) : null,
     h("div", { class: "meta" },
-      meta.map((m) => h("span", { class: "chip" }, m)),
+      serves, recipe.total_time ? h("span", { class: "chip" }, recipe.total_time) : null,
       (recipe.steps || []).length ? h("button", { class: "btn no-print cook-btn", onclick: startCooking }, "Start cooking") : null,
-      h("button", { class: "btn ghost no-print", onclick: () => window.print() }, "Print recipe card")));
+      h("button", { class: "btn ghost no-print", onclick: share }, "Share"),
+      h("button", { class: "btn ghost no-print", onclick: () => window.print() }, "Print recipe card")),
+    shareStatus);
 
   const ingredients = h("section", { class: "card ingredients" },
     h("h2", {}, "Ingredients"),
-    h("ul", {}, (recipe.ingredients || []).map((i) => h("li", {},
-      h("span", { class: "ing-name" }, i.name, i.name_local ? h("span", { class: "local small" }, ` ${i.name_local}`) : null),
-      h("span", { class: "ing-qty" }, i.quantity || "?",
-        i.is_estimate ? h("span", { class: "badge", title: "No exact measure given" }, "andaaz se") : null),
-      i.note ? h("span", { class: "ing-note" }, i.note) : null))));
+    h("div", { class: "scale no-print", role: "group", "aria-label": "How much to make" }, scaleButtons),
+    ingredientList);
 
   const steps = h("ol", { class: "steps" }, (recipe.steps || []).map((s) => {
     const frames = h("div", { class: "frames" },
@@ -366,7 +388,7 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
     header,
     h("div", { class: "recipe-grid" },
       h("aside", { class: "side" }, video ? h("div", { class: "video-wrap no-print" }, video) : null, ingredients),
-      h("section", { class: "main" }, h("h2", {}, "Steps"), cueStatus, steps, extras)));
+      h("section", { class: "main" }, h("h2", {}, "Steps"), scaleNote, cueStatus, steps, extras)));
 
   return {
     el,

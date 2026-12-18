@@ -22,7 +22,7 @@ const VOICE_COMMANDS = [
 const voiceCommand = (said) =>
   (VOICE_COMMANDS.find(([, words]) => words.some((w) => said.toLowerCase().includes(w))) || [null])[0];
 
-function openCookMode({ recipe, videoUrl, freshVideoUrl, cookName, notes, framesFor }) {
+function openCookMode({ recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor }) {
   const steps = recipe.steps || [];
   const timers = new Map(); // step n -> { endsAt, rang }
   let at = 0; // 0 is the "get ready" page, then one page per step
@@ -73,9 +73,9 @@ function openCookMode({ recipe, videoUrl, freshVideoUrl, cookName, notes, frames
 
   function readyPage() {
     return [
-      h("h2", {}, "Get these ready"),
+      h("h2", {}, `Get these ready${scale === 1 ? "" : ` (${fmtScale(scale)})`}`),
       h("ul", { class: "cook-ready" }, (recipe.ingredients || []).map((i) => h("li", {}, h("label", {},
-        h("input", { type: "checkbox" }), h("span", {}, h("strong", {}, i.name), ` · ${i.quantity || "?"}`, i.note ? ` · ${i.note}` : ""))))),
+        h("input", { type: "checkbox" }), h("span", {}, h("strong", {}, i.name), ` · ${scaleQuantity(i.quantity, scale) || "?"}`, i.note ? ` · ${i.note}` : ""))))),
     ];
   }
 
@@ -84,6 +84,7 @@ function openCookMode({ recipe, videoUrl, freshVideoUrl, cookName, notes, frames
     const frames = framesFor(step.n);
     return [
       h("p", { class: "cook-text" }, step.text),
+      scale === 1 ? null : h("p", { class: "scale-note" }, `Making ${fmtScale(scale)}. ${SCALE_WARNING}`),
       h("div", { class: "step-meta" },
         step.heat ? h("span", { class: "chip" }, `${step.heat} heat`) : null,
         step.duration ? h("span", { class: "chip" }, step.duration) : null),

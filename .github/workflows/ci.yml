@@ -16,3 +16,10 @@ jobs:
       - run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt cfn-lint
       - run: python -m pytest backend/tests -q
       - run: cfn-lint template.yaml
+      - name: Frontend build has every file index.html loads
+        working-directory: frontend
+        run: |
+          npm run build
+          for f in $(grep -oE '(src|href)="[^":#]+"' index.html | cut -d'"' -f2); do
+            test -f "dist/$f" || { echo "dist/ is missing $f"; exit 1; }
+          done
