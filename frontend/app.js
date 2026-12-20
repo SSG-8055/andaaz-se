@@ -57,6 +57,7 @@ let openedFresh = (() => {
 })();
 function route() {
   stopPolling();
+  stopPolling = () => {};
   window.scrollTo(0, 0);
   const hash = location.hash || "#/";
   closeIntro();
@@ -69,6 +70,13 @@ function route() {
     return showIntro();
   }
   openedFresh = false;
+  if (hash === "#/welcome") return showLanding();
+  if (hash === "#/upload") {
+    showHome();
+    return document.querySelector(".upload, .notice").scrollIntoView({ block: "center" });
+  }
+  if (hash === "#/record") return showRecord();
+  if (hash === "#/list") return showList();
   if (hash === "#/decoder") return showDecoder();
   if (hash === "#/vision") return showVision();
   const m = hash.match(/^#\/r\/([a-f0-9]{12})$/);
@@ -184,7 +192,8 @@ function uploadCard() {
     h("div", { class: "row" },
       h("label", {}, h("span", {}, "What are they making? (optional)"), dish),
       h("label", {}, h("span", {}, "Who is cooking? (optional)"), cook)),
-    button, progress, msg);
+    button, progress, msg,
+    h("p", { class: "hint" }, "No video yet? ", h("a", { href: "#/record" }, "Record one here"), ", with questions to ask while they cook."));
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -193,21 +202,29 @@ function uploadCard() {
     button.disabled = true;
     msg.textContent = "Getting ready…";
     try {
-      const contentType = f.type || "video/mp4";
-      const up = await api("/uploads", {
-        method: "POST",
-        body: JSON.stringify({ contentType, dish: dish.value, cook: cook.value }),
+      const id = await uploadRecording(f, dish.value, cook.value, (p) => {
+        progress.hidden = false;
+        msg.textContent = "Uploading…";
+        bar.style.width = `${p}%`;
       });
-      progress.hidden = false;
-      msg.textContent = "Uploading…";
-      await putWithProgress(up.uploadUrl, f, up.contentType, (p) => (bar.style.width = `${p}%`));
-      location.hash = `#/r/${up.id}`;
+      location.hash = `#/r/${id}`;
     } catch (err) {
       msg.textContent = `Upload failed: ${err.message}`;
       button.disabled = false;
     }
   });
   return form;
+}
+
+// Sends a video or audio file and returns the new recipe's id.
+async function uploadRecording(file, dish, cook, onProgress) {
+  const up = await api("/uploads", {
+    method: "POST",
+    body: JSON.stringify({ contentType: file.type || "video/mp4", dish, cook }),
+  });
+  onProgress(0);
+  await putWithProgress(up.uploadUrl, file, up.contentType, onProgress);
+  return up.id;
 }
 
 function putWithProgress(url, body, contentType, onProgress) {
@@ -416,9 +433,14 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo, localId = "demo", prac
   notes.load().catch(() => (cueStatus.textContent = "Couldn't load your saved notes."));
 
   const freshVideoUrl = async () => (await api(`/recipes/${id}`)).videoUrl;
+  const diary = createDiary(id || localId);
+  const finished = () => {
+    if (onFinish) onFinish();
+    setTimeout(diary.ask); // once cook mode has closed
+  };
   const startCooking = () => {
     if (video) video.pause();
-    openCookMode({ id, localId, onFinish, recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor: (n) => stepFrames.get(n) || [] });
+    openCookMode({ id, localId, onFinish: finished, reminder: diary.reminder(), recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor: (n) => stepFrames.get(n) || [] });
   };
 
   const seekTo = (t) => {
@@ -467,7 +489,12 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo, localId = "demo", prac
   const ingredients = h("section", { class: "card ingredients" },
     h("h2", {}, "Ingredients"),
     h("div", { class: "scale no-print", role: "group", "aria-label": "How much to make" }, scaleButtons),
-    ingredientList);
+    ingredientList,
+    h("button", { class: "btn ghost no-print list-add", type: "button", onclick: () => {
+      addToList(recipe, scale);
+      window.andaazToast?.("Added to your shopping list");
+    } }, "Add to my list"),
+    h("a", { class: "no-print small", href: "#/list" }, "Open my list"));
 
   const steps = h("ol", { class: "steps" }, (recipe.steps || []).map((s) => {
     const frames = h("div", { class: "frames" },
@@ -495,7 +522,7 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo, localId = "demo", prac
     (recipe.open_questions || []).length ? h("section", { class: "card ask" }, h("h2", {}, `Ask ${cookName === "The cook" ? "them" : cookName} next time`), h("ul", {}, recipe.open_questions.map((q, i) => h("li", {}, q, notes.box("question", i + 1, cookName))))) : null);
 
   const el = h("article", { class: "recipe" },
-    header,
+    header, diary.el,
     h("div", { class: "recipe-grid" },
       h("aside", { class: "side" }, video ? h("div", { class: "video-wrap no-print" }, video) : null, ingredients),
       h("section", { class: "main" }, h("h2", {}, "Steps"), scaleNote, cueStatus, steps, extras)));
@@ -531,5 +558,6 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo, localId = "demo", prac
 }
 
 backdrop.start(document.getElementById("backdrop-toggle"));
+paintListCount();
 window.addEventListener("hashchange", route);
 route();
