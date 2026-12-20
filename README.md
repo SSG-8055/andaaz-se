@@ -49,6 +49,8 @@ A failed Transcribe job is caught by an EventBridge rule, so the app shows a rea
 
 - **Watch** plays only that step's moment from the video, then stops.
 - **Timers** start at the low end ("10-15 min" rings at 10) and say *check now* with her cue, not *done*. Several can run at once.
+- **Does mine look right?** Photograph your pan and a vision agent compares it with the cook's own frames for that step: looks right, not yet, or gone past, and what to do next. The photo isn't stored. It never judges whether food is safe to eat.
+- **Picks up where you left off**, timers included, if the phone reloads the page or you close it (kept in your browser for 12 hours).
 - **Voice** (off by default) understands "aage", "peeche", "phir se" and "timer", and their English equivalents. It uses the browser's speech recognition, which may send audio to the browser vendor. Browsers without it hide the button.
 
 **Your andaaz** closes the loop. On each vague step, write what worked for you and whether to use less, the same or more next time. When Dadi answers an open question, save her answer under it. Notes are stored separately in `notes/{id}/`, so her words are never overwritten. In demo mode they stay in your browser.
@@ -59,21 +61,27 @@ Like the rest of the API, notes have no sign-in yet: anyone with the API URL can
 
 **Share** sends the recipe as text with a link, through the phone's share sheet (WhatsApp, Messages and so on) or the clipboard. There is no sign-in, so anyone with the link can open the recipe and its video.
 
+## Learning to cook by andaaz
+
+**Learn** has eight practice recipes, from masala chai to besan ladoo. Each teaches one cue, such as catching milk as it rises or roasting by smell. They were written for this app, not taken from a recording, and the app says so. Search them by ingredient, tick them off by finishing them in cook mode, and test yourself with the quiz. Progress stays in your browser. To add a recipe, add an entry to `frontend/library.js`.
+
+**The background** is a small kitchen: steam rises and the spices of the open recipe drift past. It stands still for people who prefer reduced motion, pauses in cook mode and hidden tabs, and can be turned off in the footer.
+
 ## Repository layout
 
 ```
-template.yaml            AWS SAM: bucket, HTTP API, 5 Lambda functions, EventBridge rule
+template.yaml            AWS SAM: bucket, HTTP API, 6 Lambda functions, EventBridge rule
 backend/andaaz/
   transcript.py          Transcribe JSON -> timed segments
   recipe.py              recipe schema + Strands recipe agent
-  cues.py                Strands vision agent for vague steps
+  cues.py                Strands vision agents: vague steps, and comparing your pan
   transcribe.py          start/check Transcribe jobs
   storage.py             S3 layout, status, presigned URLs
   pipeline.py            the two agent stages (shared by Lambda and CLI)
   handlers.py            Lambda entry points
   cli.py                 run everything from your laptop
 backend/tests/           pytest (fake S3 via moto, fake agents; no AWS needed)
-frontend/                static site: index.html, app.js, cook.js (cook mode), notes.js (your andaaz), scale.js (servings), share.js, style.css, config.js
+frontend/                static site: index.html, app.js, cook.js (cook mode), notes.js (your andaaz), check.js (does mine look right?), scale.js (servings), share.js, learn.js and library.js (practice recipes, quiz), backdrop.js (moving background), style.css, config.js
 samples/                 sample Hindi transcript + the recipe it produces (used by demo mode)
 ```
 
@@ -158,7 +166,7 @@ The tests use a fake S3 and fake agents, so they need no AWS account. CI runs th
 
 ## Cost
 
-For a 10-minute video: Transcribe bills per second of audio, plus one Bedrock call for the recipe and one per vague step (up to 8). Lambda, S3 and API Gateway usage stays tiny at hackathon scale. Delete everything with `sam delete` when you're done (empty the bucket first).
+For a 10-minute video: Transcribe bills per second of audio, plus one Bedrock call for the recipe and one per vague step (up to 8). Each "Does mine look right?" photo is one more Bedrock call. Lambda, S3 and API Gateway usage stays tiny at hackathon scale. Delete everything with `sam delete` when you're done (empty the bucket first).
 
 ## What's next
 

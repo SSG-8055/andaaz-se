@@ -26,7 +26,8 @@ def recipe_id_from_job(name: str) -> str | None:
     return name[len("andaaz-") :] if name.startswith("andaaz-") else None
 
 
-def start(recipe_id: str, media_key: str) -> str:
+def start(recipe_id: str, media_key: str) -> bool:
+    """Start the job. False if it already exists: S3 can deliver the same upload event twice."""
     ext = media_key.rsplit(".", 1)[-1].lower()
     params = {
         "TranscriptionJobName": job_name(recipe_id),
@@ -47,8 +48,11 @@ def start(recipe_id: str, media_key: str) -> str:
         if config.speaker_labels():
             params["Settings"] = {"ShowSpeakerLabels": True, "MaxSpeakerLabels": 3}
 
-    client().start_transcription_job(**params)
-    return params["TranscriptionJobName"]
+    try:
+        client().start_transcription_job(**params)
+    except client().exceptions.ConflictException:
+        return False
+    return True
 
 
 def get(recipe_id: str) -> dict:

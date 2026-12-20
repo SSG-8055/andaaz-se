@@ -25,6 +25,16 @@ const fmtTime = (s) => {
   s = Math.max(0, Math.round(s || 0));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 };
+// Small things kept in this browser. Storage can be blocked or full, and the app must work without it.
+const recall = (key) => {
+  try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
+};
+const remember = (key, value) => {
+  try {
+    if (value === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(value));
+  } catch { /* not remembered */ }
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function api(path, options = {}) {
@@ -33,7 +43,7 @@ async function api(path, options = {}) {
     headers: { "content-type": "application/json", ...(options.headers || {}) },
   });
   const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(body.error || `Request failed (${res.status})`);
+  if (!res.ok) throw Object.assign(new Error(body.error || body.message || `Request failed (${res.status})`), { status: res.status });
   return body;
 }
 
@@ -42,9 +52,12 @@ function route() {
   stopPolling();
   window.scrollTo(0, 0);
   const hash = location.hash || "#/";
+  backdrop.show();
   const m = hash.match(/^#\/r\/([a-f0-9]{12})$/);
   if (m) return showRecipePage(m[1]);
   if (hash === "#/demo") return showDemo();
+  if (hash === "#/learn") return showLearn();
+  if (hash.startsWith("#/learn/")) return showLearnRecipe(hash.slice(8));
   return showHome();
 }
 
@@ -63,7 +76,8 @@ function showHome() {
       h("p", {}, "The backend isn't connected yet. Deploy it, then paste the API URL into frontend/config.js."),
       h("a", { class: "btn", href: "#/demo" }, "Open the sample recipe")),
     howItWorks(),
-    API ? recentList() : null,
+    learnTeaser(),
+    ...(API ? [recentList()] : []),
   );
 }
 
@@ -174,14 +188,25 @@ function showRecipePage(id) {
 
   (async () => {
     let rendered = null;
+    let failures = 0;
+    let cuesGaveUp = false;
+    let sendingFrames = false;
     for (let i = 0; alive; i++) {
       let data;
       try {
         data = await api(`/recipes/${id}`);
+        failures = 0;
       } catch (err) {
+        // Transcribing takes minutes, so ride out a dropped connection instead of giving up.
+        if (err.status !== 404 && ++failures < 6) {
+          await sleep(4000);
+          continue;
+        }
+        if (!alive || rendered) return; // keep a recipe that is already on screen
         holder.replaceChildren(h("section", { class: "card" }, h("h2", {}, "Couldn't load this recipe"), h("p", {}, err.message)));
         return;
       }
+      if (!alive) return;
       const st = data.status;
       if (st.status === "failed") {
         holder.replaceChildren(h("section", { class: "card error" },
@@ -197,9 +222,16 @@ function showRecipePage(id) {
       if (!rendered) {
         rendered = renderRecipe(data.recipe, { id, videoUrl: data.videoUrl, cook: st.cook });
         holder.replaceChildren(rendered.el);
-        startVideoCues(id, data, rendered).catch((err) => rendered.setCueStatus(`Couldn't read the video: ${err.message}`));
+        sendingFrames = true;
+        startVideoCues(id, data, rendered).catch((err) => {
+          cuesGaveUp = true;
+          rendered.setCueStatus(`Couldn't read the video: ${err.message}.`);
+        }).finally(() => (sendingFrames = false));
+      } else if (cuesGaveUp) {
+        return; // leave the reason on screen
       } else {
         rendered.updateCues(data.recipe, st);
+        if (!sendingFrames && cuesStalled(st)) return rendered.setCueStatus("Reading the video stopped halfway. Reload this page to try again.");
       }
       if (st.cues === "done" || st.cues === "failed" || !(st.vague_steps || []).length) return;
       await sleep(5000);
@@ -219,6 +251,9 @@ function progressView(st) {
       "Waiting for the upload to finish…"));
 }
 
+// The browser asked to send frames but never finished, e.g. the tab was closed. The API lets us ask again.
+const cuesStalled = (st) => st.cues === "requested" && Date.now() / 1000 - st.updated_at > 180;
+
 // Grab frames in the browser for each vague step, show them right away,
 // then upload them so the video-cue agent can describe what to look for.
 async function startVideoCues(id, data, rendered) {
@@ -229,7 +264,7 @@ async function startVideoCues(id, data, rendered) {
   const frames = await captureFrames(data.videoUrl, vague);
   for (const step of vague) rendered.showFrames(step.n, frames.filter((f) => f.step === step.n));
 
-  if (st.cues) return; // already requested earlier
+  if (st.cues && !cuesStalled(st)) return; // already requested earlier
   rendered.setCueStatus("Reading the video for the vague steps…");
   const plan = await api(`/recipes/${id}/frames`, {
     method: "POST",
@@ -239,11 +274,16 @@ async function startVideoCues(id, data, rendered) {
   const manifest = { steps: {} };
   await Promise.all(plan.frames.map(async (p) => {
     const f = byKey.get(`${p.step}-${p.index}`);
-    await fetch(p.url, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: f.blob });
+    await putFile(p.url, "image/jpeg", f.blob);
     (manifest.steps[p.step] ||= []).push(p.key);
   }));
   for (const k of Object.keys(manifest.steps)) manifest.steps[k].sort();
-  await fetch(plan.readyUrl, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(manifest) });
+  await putFile(plan.readyUrl, "application/json", JSON.stringify(manifest));
+}
+
+async function putFile(url, contentType, body) {
+  const res = await fetch(url, { method: "PUT", headers: { "Content-Type": contentType }, body });
+  if (!res.ok) throw new Error(`a frame could not be uploaded (${res.status})`);
 }
 
 function captureFrames(url, steps) {
@@ -268,6 +308,7 @@ function captureFrames(url, steps) {
 
     video.addEventListener("error", () => reject(new Error("the video could not be loaded")), { once: true });
     video.addEventListener("loadedmetadata", async () => {
+      if (!video.videoWidth) return reject(new Error("this recording has sound only"));
       try {
         const w = Math.min(640, video.videoWidth || 640);
         canvas.width = w;
@@ -290,6 +331,7 @@ function captureFrames(url, steps) {
 // ---------- demo ----------
 async function showDemo() {
   const recipe = await fetch("demo-recipe.json").then((r) => r.json());
+  if (location.hash !== "#/demo") return; // they moved on while it loaded
   const view = renderRecipe(recipe, { cook: "Dadi", demo: true });
   app.replaceChildren(
     h("p", { class: "demo-banner" }, "Sample recipe made from a short Hindi recording. Upload your own video to get one like it."),
@@ -297,20 +339,21 @@ async function showDemo() {
 }
 
 // ---------- recipe view ----------
-function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
+function renderRecipe(recipe, { id, videoUrl, cook, demo, localId = "demo", practice, onFinish } = {}) {
+  backdrop.show(spicesFor(recipe));
   const cookName = cook || "The cook";
   const video = videoUrl ? h("video", { src: videoUrl, controls: true, playsinline: true, preload: "metadata", crossorigin: "anonymous" }) : null;
   let scale = 1;
   const cueStatus = h("p", { class: "cue-status muted" });
   const stepEls = new Map();
   const stepFrames = new Map();
-  const notes = createNotes(id);
+  const notes = createNotes(id, localId);
   notes.load().catch(() => (cueStatus.textContent = "Couldn't load your saved notes."));
 
   const freshVideoUrl = async () => (await api(`/recipes/${id}`)).videoUrl;
   const startCooking = () => {
     if (video) video.pause();
-    openCookMode({ recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor: (n) => stepFrames.get(n) || [] });
+    openCookMode({ id, localId, onFinish, recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor: (n) => stepFrames.get(n) || [] });
   };
 
   const seekTo = (t) => {
@@ -325,8 +368,10 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
   const ingredientList = h("ul");
   const scaleNote = h("p", { class: "scale-note", hidden: true });
   const scaleButtons = SCALES.map((f) => h("button", { class: "chip", type: "button", onclick: () => setScale(f) }, fmtScale(f)));
+  const scaleKey = `andaaz-scale-${id || localId}`;
   const setScale = (factor) => {
     scale = factor;
+    remember(scaleKey, scale === 1 ? null : scale);
     scaleButtons.forEach((b, i) => b.setAttribute("aria-pressed", String(SCALES[i] === scale)));
     serves.textContent = `Serves ${scaleQuantity(recipe.servings, scale)}`;
     scaleNote.hidden = scale === 1;
@@ -337,7 +382,7 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
         i.is_estimate ? h("span", { class: "badge", title: "No exact measure given" }, "andaaz se") : null),
       i.note ? h("span", { class: "ing-note" }, i.note) : null)));
   };
-  setScale(1);
+  setScale(SCALES.includes(recall(scaleKey)) ? recall(scaleKey) : 1);
 
   const shareStatus = h("p", { class: "share-status muted no-print", role: "status" });
   const share = async () => {
@@ -373,10 +418,10 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
           s.heat ? h("span", { class: "chip" }, `${s.heat} heat`) : null,
           s.duration ? h("span", { class: "chip" }, s.duration) : null,
           video ? h("button", { class: "chip time no-print", onclick: () => seekTo(s.start_sec) }, `▶ ${fmtTime(s.start_sec)}`) :
-            h("span", { class: "chip time" }, fmtTime(s.start_sec))),
+            practice ? null : h("span", { class: "chip time" }, fmtTime(s.start_sec))),
         s.quote ? h("blockquote", {}, h("span", { class: "who" }, `${cookName}: `), h("span", { class: "local" }, `“${s.quote}”`)) : null,
         s.cue_from_speech ? h("p", { class: "cue" }, h("strong", {}, "Look for: "), s.cue_from_speech) : null,
-        s.vague ? h("p", { class: "vague-note" }, h("span", { class: "badge" }, "andaaz se"), ` ${cookName} showed this instead of saying it`, s.vague_phrase ? ` (“${s.vague_phrase}”)` : "", ".") : null,
+        s.vague ? h("p", { class: "vague-note" }, h("span", { class: "badge" }, "andaaz se"), practice ? " Judge this one by your senses" : ` ${cookName} showed this instead of saying it`, s.vague_phrase ? ` (“${s.vague_phrase}”)` : "", ".") : null,
         frames, videoCue, s.vague ? notes.box("step", s.n, cookName) : null));
   }));
 
@@ -420,5 +465,6 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo } = {}) {
   };
 }
 
+backdrop.start(document.getElementById("backdrop-toggle"));
 window.addEventListener("hashchange", route);
 route();

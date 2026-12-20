@@ -26,7 +26,7 @@ const AMOUNT = "(?:\\d+\\s+\\d+/[1-9]\\d*|\\d+/[1-9]\\d*|\\d+(?:\\.\\d+)?(?:\\s*
 const QUANTITY = new RegExp(`^((?:about|around|approx\\.?|roughly)\\s+)?(${AMOUNT})(?:(\\s*(?:-|–|to)\\s*)(${AMOUNT}))?(?![.,/\\d])(.*)$`, "i");
 
 function scaleQuantity(quantity, factor) {
-  if (!quantity || factor === 1) return quantity;
+  if (!quantity || factor === 1 || /^(to taste|as |for )/i.test(quantity)) return quantity;
   const m = quantity.trim().match(QUANTITY);
   // A second number ("1 kg (about 8 carrots)", "1 cup + 2 tbsp") would be left wrong, so don't rewrite those.
   if (!m || /[\d¼½¾⅓⅔]/.test(m[5])) return `${fmtScale(factor)} ${quantity}`;

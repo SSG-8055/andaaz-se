@@ -83,6 +83,13 @@ def get_bytes(key: str) -> bytes:
     return s3().get_object(Bucket=config.media_bucket(), Key=key)["Body"].read()
 
 
+def step_frames(recipe_id: str, step: int) -> list[bytes]:
+    """The cook's frames for a step, in time order. Empty once they expire or if the step never had any."""
+    prefix = f"frames/{recipe_id}/step-{step}-"
+    resp = s3().list_objects_v2(Bucket=config.media_bucket(), Prefix=prefix, MaxKeys=4)
+    return [get_bytes(o["Key"]) for o in resp.get("Contents", [])]
+
+
 def delete(key: str) -> None:
     s3().delete_object(Bucket=config.media_bucket(), Key=key)
 

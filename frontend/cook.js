@@ -22,10 +22,14 @@ const VOICE_COMMANDS = [
 const voiceCommand = (said) =>
   (VOICE_COMMANDS.find(([, words]) => words.some((w) => said.toLowerCase().includes(w))) || [null])[0];
 
-function openCookMode({ recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor }) {
+const RESUME_HOURS = 12;
+
+function openCookMode({ id, localId, onFinish, recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor }) {
   const steps = recipe.steps || [];
   const timers = new Map(); // step n -> { endsAt, rang }
   let at = 0; // 0 is the "get ready" page, then one page per step
+  const placeKey = `andaaz-cook-${id || localId}`;
+  const savePlace = () => remember(placeKey, at || timers.size ? { at, timers: [...timers], savedAt: Date.now() } : null);
   let audio = null;
   let clipEnd = Infinity;
   let closed = false;
@@ -47,15 +51,16 @@ function openCookMode({ recipe, scale, videoUrl, freshVideoUrl, cookName, notes,
 
   const dialog = h("dialog", { class: "cook", "aria-label": `Cook ${recipe.title}` },
     h("div", { class: "cook-top" }, count, h("span", { class: "cook-tools" }, voice,
-      h("button", { class: "btn ghost", type: "button", onclick: tryClose }, "Close"))),
+      h("button", { class: "btn ghost", type: "button", onclick: () => tryClose() }, "Close"))),
     timerBar,
     h("div", { class: "cook-scroll" }, videoBox, page),
     status,
     h("div", { class: "cook-nav" }, back, next));
 
   function go(to) {
-    if (to > steps.length) return tryClose();
+    if (to > steps.length) return tryClose(true);
     at = Math.max(0, to);
+    savePlace();
     if (video) video.pause();
     if (canSpeak) speechSynthesis.cancel();
     const step = steps[at - 1];
@@ -97,6 +102,7 @@ function openCookMode({ recipe, scale, videoUrl, freshVideoUrl, cookName, notes,
         video ? h("button", { class: "btn ghost", type: "button", onclick: replay }, `▶ Watch ${cookName}`) : null,
         seconds ? h("button", { class: "btn ghost", type: "button", onclick: startTimer }, `Start ${fmtTime(seconds)} timer`) : null,
         canSpeak ? h("button", { class: "btn ghost", type: "button", onclick: readAloud }, "Read aloud") : null),
+      id && (step.vague || step.cue_from_speech) ? panCheck(id, step, cookName) : null,
       step.vague ? notes.box("step", step.n, cookName) : null,
     ].filter(Boolean);
   }
@@ -152,16 +158,23 @@ function openCookMode({ recipe, scale, videoUrl, freshVideoUrl, cookName, notes,
     const step = steps[at - 1];
     const seconds = step && timerSeconds(step.duration);
     if (!seconds) return;
+    unlockSound();
+    timers.set(step.n, { endsAt: Date.now() + seconds * 1000, rang: false });
+    savePlace();
+    tick();
+  }
+
+  // Browsers allow sound only after a tap, so call this from one.
+  function unlockSound() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (Audio) (audio ||= new Audio()).resume();
-    timers.set(step.n, { endsAt: Date.now() + seconds * 1000, rang: false });
-    tick();
   }
 
   function tick() {
     for (const t of timers.values()) {
       if (!t.rang && Date.now() >= t.endsAt) {
         t.rang = true;
+        savePlace();
         beep();
       }
     }
@@ -236,9 +249,14 @@ function openCookMode({ recipe, scale, videoUrl, freshVideoUrl, cookName, notes,
     } catch { /* low battery or not allowed: cooking still works */ }
   }
 
-  function tryClose() {
+  function tryClose(finished = false) {
     const running = [...timers.values()].some((t) => !t.rang);
-    if (!running || confirm("A timer is still running. Close and stop it?")) dialog.close();
+    if (running && !confirm("A timer is still running. Close and stop it?")) return;
+    timers.clear();
+    if (finished) at = 0;
+    savePlace();
+    if (finished && onFinish) onFinish();
+    dialog.close();
   }
 
   function onKey(e) {
@@ -265,8 +283,18 @@ function openCookMode({ recipe, scale, videoUrl, freshVideoUrl, cookName, notes,
   document.addEventListener("visibilitychange", keepAwake);
   window.addEventListener("hashchange", leave);
 
+  // Pick up where they left off if the phone reloaded the page or they closed cook mode.
+  const place = recall(placeKey);
+  const resume = place && Date.now() - place.savedAt < RESUME_HOURS * 3600e3 && place.at <= steps.length;
+  if (resume) {
+    for (const [n, t] of place.timers) if (steps[n - 1]) timers.set(n, t);
+    if (timers.size) unlockSound();
+    status.textContent = "Picked up where you left off.";
+  }
+
   document.body.append(dialog);
-  go(0);
+  go(resume ? place.at : 0);
+  tick();
   dialog.showModal();
   keepAwake();
 }
