@@ -745,3 +745,36 @@ body.intro-open .topbar, body.intro-open .foot, body.intro-open .to-top { visibi
   .land-demo { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { .land-hero > * { animation: none; } }
+
+/* ======================================================================
+   Recorder, shopping list, diary
+   ====================================================================== */
+.recorder { max-width: 780px; }
+.recorder [hidden], .rec-actions [hidden] { display: none; }
+.recorder .row { margin: 16px 0; }
+.rec-view { position: relative; border-radius: 16px; overflow: hidden; background: #12110f; border: 3px solid transparent; }
+.rec-view.on { border-color: #c8372d; }
+.rec-view video { display: block; width: 100%; max-height: 60vh; aspect-ratio: 16 / 9; object-fit: contain; }
+.rec-play { display: block; width: 100%; max-height: 60vh; border-radius: 16px; background: #12110f; }
+.rec-clock { position: absolute; top: 12px; left: 12px; padding: 4px 12px; border-radius: 99px; background: rgba(0, 0, 0, .6); color: #fff; font-variant-numeric: tabular-nums; }
+.rec-view.on .rec-clock::before { content: "● "; color: #ff6b5e; }
+.rec-level { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(255, 255, 255, .15); }
+.rec-level span { display: block; height: 100%; width: 0; background: #7fb08a; transition: width .2s; }
+.rec-warn { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: var(--gold-soft); }
+.rec-warn:empty { display: none; }
+.rec-ask { display: grid; justify-items: start; gap: 2px; margin: 18px 0; }
+.rec-ask p { margin: 0; }
+.rec-ask strong { font: 400 clamp(1.4rem, 4vw, 1.9rem)/1.25 var(--serif); }
+.rec-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 16px; }
+.list-add { margin: 14px 12px 0 0; }
+.shop { list-style: none; margin: 0 0 16px; padding: 0; }
+.shop li { display: flex; justify-content: space-between; align-items: center; gap: 12px; border-bottom: 1px solid var(--line); }
+.shop label { display: flex; gap: 14px; align-items: center; flex: 1; min-width: 0; padding: 12px 0; cursor: pointer; overflow-wrap: anywhere; }
+.shop input { width: 22px; height: 22px; flex: none; accent-color: var(--leaf); }
+.shop-part { display: block; font-size: .86rem; color: var(--muted); }
+.shop .got label { opacity: .5; text-decoration: line-through; }
+.shop-add { display: flex; gap: 10px; }
+.shop-add input { flex: 1; min-width: 0; }
+.diary { margin: 0 0 22px; }
+.diary label span { display: block; margin-bottom: 6px; }
+.foot a { color: var(--accent); }

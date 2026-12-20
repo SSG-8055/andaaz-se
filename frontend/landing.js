@@ -31,7 +31,7 @@ function showLanding() {
     h("section", { class: "land-end" },
       h("h2", {}, "Ask her to cook it ", h("em", {}, "one more time.")),
       h("p", { class: "lede" }, "And this time, press record."),
-      h("a", { class: "btn cook-btn", href: "#/upload" }, "Make the first recipe"),
+      h("a", { class: "btn cook-btn", href: "#/record" }, "Record in the app"),
       h("p", {}, h("a", { href: "#/intro" }, "↺ Watch the intro again")))));
 }
 
