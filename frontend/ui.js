@@ -66,7 +66,7 @@
         for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
       }, { rootMargin: "0px 0px -6% 0px" })
     : null;
-  const REVEAL = ".card, .how-item, .step, .learn-card, .recent-list li, .recipe-head";
+  const REVEAL = ".card, .how-item, .step, .learn-card, .recent-list li, .recipe-head, .stat, .decoder-card";
   function reveal(scope) {
     if (!io) return;
     const groups = new Map();
@@ -104,6 +104,7 @@
       card.append(tools);
       const paint = () => {
         const items = [...list.children];
+        items.forEach(addHint);
         items.forEach((li) => li.classList.toggle("got", state.got.includes(nameOf(li))));
         const got = items.filter((li) => li.classList.contains("got")).length;
         count.textContent = items.length ? `${got} of ${items.length} ready` : "";
@@ -127,6 +128,15 @@
         catch { toast("Couldn't copy here"); }
       });
     }
+
+    // Decoder hints on vague steps too.
+    recipe.querySelectorAll(".vague-note").forEach((note) => {
+      const d = typeof decodeText === "function" && decodeText(note.textContent);
+      if (!d || d.term === "bas itna" || note.nextElementSibling?.classList.contains("decode-hint")) return;
+      note.after(hint(d));
+    });
+
+    meter(recipe);
 
     // Steps: tap the number to mark it done, with a progress bar by the heading.
     const steps = recipe.querySelector(".steps");
@@ -163,6 +173,78 @@
         num.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
       });
       paint();
+    }
+  }
+
+  // ---------- decoder hints ----------
+  function hint(d) {
+    const a = el("a", "decode-hint no-print");
+    a.href = "#/decoder";
+    a.title = d.cue;
+    a.append(el("span", "decode-icon", "≈"), el("span", null, `“${d.term}”: ${d.approx}`));
+    return a;
+  }
+  function addHint(li) {
+    if (li.querySelector(".decode-hint") || !li.querySelector(".badge")) return;
+    const d = typeof decodeText === "function" && decodeText(li.querySelector(".ing-qty")?.textContent || "");
+    if (d && d.term !== "bas itna") li.append(hint(d));
+  }
+
+  // ---------- andaaz meter: how much of this recipe was never measured ----------
+  function meter(recipe) {
+    const side = recipe.querySelector(".side");
+    if (!side || side.querySelector(".meter")) return;
+    const ings = recipe.querySelectorAll(".ingredients li").length;
+    const vagueIngs = recipe.querySelectorAll(".ingredients li .badge").length;
+    const steps = recipe.querySelectorAll(".steps > li").length;
+    const vagueSteps = recipe.querySelectorAll(".steps > li.vague").length;
+    const total = ings + steps;
+    if (!total) return;
+    const pct = Math.round(((vagueIngs + vagueSteps) / total) * 100);
+    const C = 2 * Math.PI * 34;
+    const ns = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 80 80");
+    svg.setAttribute("aria-hidden", "true");
+    for (const [cls, dash] of [["meter-track", C], ["meter-fill", (pct / 100) * C]]) {
+      const c = document.createElementNS(ns, "circle");
+      c.setAttribute("cx", "40"); c.setAttribute("cy", "40"); c.setAttribute("r", "34");
+      c.setAttribute("class", cls);
+      c.style.strokeDasharray = `${dash} ${C}`;
+      svg.append(c);
+    }
+    const ring = el("div", "meter-ring");
+    ring.append(svg, el("span", "meter-pct", `${pct}%`));
+    const body = el("div", "meter-body");
+    body.append(
+      el("h3", null, "Andaaz meter"),
+      el("p", "small", `${pct}% of this recipe was never measured out loud.`),
+      el("p", "meter-line", `${vagueIngs} of ${ings} ingredients by andaaz`),
+      el("p", "meter-line", `${vagueSteps} of ${steps} steps shown, not said`));
+    const card = el("section", "card meter no-print");
+    card.append(ring, body);
+    side.append(card);
+  }
+
+  // ---------- count-up numbers ----------
+  function countUp(scope) {
+    for (const n of scope.querySelectorAll("[data-count]:not([data-counted])")) {
+      n.dataset.counted = "1";
+      const end = Number(n.dataset.count);
+      if (reduced || !end) { n.textContent = end; continue; }
+      n.textContent = "0";
+      const run = () => {
+        const t0 = performance.now();
+        const step = (t) => {
+          const p = Math.min(1, (t - t0) / 1400);
+          n.textContent = Math.round(end * (1 - Math.pow(1 - p, 3)));
+          if (p < 1) requestAnimationFrame(step);
+        };
+        requestAnimationFrame(step);
+      };
+      if (!("IntersectionObserver" in window)) { run(); continue; }
+      const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { o.disconnect(); run(); } });
+      o.observe(n);
     }
   }
 
@@ -209,6 +291,7 @@
     reveal(app);
     enhanceRecipe(app);
     enhanceUpload(app);
+    countUp(app);
     onScroll();
   }
   new MutationObserver(() => requestAnimationFrame(enhance)).observe(app, { childList: true, subtree: true });

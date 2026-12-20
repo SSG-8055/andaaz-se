@@ -52,7 +52,14 @@ function route() {
   stopPolling();
   window.scrollTo(0, 0);
   const hash = location.hash || "#/";
+  closeIntro();
   backdrop.show();
+  if (hash === "#/intro") return showIntro();
+  if (hash === "#/" && !recall(INTRO_KEY)) {
+    history.replaceState(null, "", "#/intro"); // first visit: the story first
+    return showIntro();
+  }
+  if (hash === "#/decoder") return showDecoder();
   const m = hash.match(/^#\/r\/([a-f0-9]{12})$/);
   if (m) return showRecipePage(m[1]);
   if (hash === "#/demo") return showDemo();
@@ -70,7 +77,13 @@ function showHome() {
       h("p", { class: "lede" },
         "Record someone you love cooking and talking. Andaaz Se listens to the running commentary, " +
         "writes clear steps, keeps their own words, and uses the video to explain every “thoda sa” and “bas itna”."),
+      rotator(),
+      h("div", { class: "hero-ctas" },
+        h("a", { class: "btn", href: "#/intro" }, "▶ Watch the 30-second intro"),
+        h("a", { class: "btn ghost", href: "#/demo" }, "See a sample recipe")),
     ),
+    statsBand(),
+    phraseMarquee(),
     API ? uploadCard() : h("section", { class: "card notice" },
       h("h2", {}, "Demo mode"),
       h("p", {}, "The backend isn't connected yet. Deploy it, then paste the API URL into frontend/config.js."),
@@ -79,6 +92,47 @@ function showHome() {
     learnTeaser(),
     ...(API ? [recentList()] : []),
   );
+}
+
+// "No more thoda sa / bas itna / ..." under the headline.
+function rotator() {
+  const word = h("em", { class: "rotator-word" }, DECODER[0].term);
+  const el = h("p", { class: "rotator" }, "No more guessing ", word);
+  let i = 0;
+  const tick = setInterval(() => {
+    if (!el.isConnected) return clearInterval(tick);
+    i = (i + 1) % DECODER.length;
+    word.classList.remove("in");
+    void word.offsetWidth;
+    word.textContent = `“${DECODER[i].term}”`;
+    word.classList.add("in");
+  }, 2200);
+  word.textContent = `“${DECODER[0].term}”`;
+  return el;
+}
+
+function statsBand() {
+  const stats = [
+    [LIBRARY.length, "practice recipes with cook mode"],
+    [DECODER.length, "kitchen phrases decoded"],
+    [3, "AWS services working together"],
+    [0, "measurements made up by AI"],
+  ];
+  return h("section", { class: "stats", "aria-label": "Andaaz Se in numbers" },
+    stats.map(([n, label]) => h("div", { class: "stat" },
+      h("span", { class: "stat-n", "data-count": n }, n), h("span", { class: "stat-label" }, label))));
+}
+
+function phraseMarquee() {
+  const items = DECODER.map((d) => h("a", { class: "marquee-item", href: "#/decoder" },
+    h("span", { class: "local" }, d.local), h("span", {}, d.term)));
+  const track = h("div", { class: "marquee-track" }, items, items.map((n) => {
+    const copy = n.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    copy.setAttribute("tabindex", "-1");
+    return copy;
+  }));
+  return h("section", { class: "marquee no-print", "aria-label": "Phrases the decoder knows" }, track);
 }
 
 function howItWorks() {

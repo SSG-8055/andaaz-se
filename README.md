@@ -1,180 +1,234 @@
+<div align="center">
+
 # Andaaz Se
 
-**Dadi never measured. Now you don't have to guess.**
+### *Dadi never measured. Now you don't have to guess.*
 
-Record your dadi making gajar ka halwa and Andaaz Se turns her running commentary into a recipe a first-timer can follow. It keeps her own words, keeps the cues that matter ("carrots should look like *this* before the milk goes in"), and for every *thoda sa* and *bas itna* it shows you the moment in the video and describes what she actually did.
+Record someone you love cooking and talking. Andaaz Se turns their running Hindi commentary **and the video** into a recipe a first-timer can follow. It keeps their words and their cues, and it explains every *"thoda sa"* and *"bas itna"* by showing the moment it happened.
 
-Built for Winter Hacks with **Amazon Transcribe**, **Strands Agents** (on Amazon Bedrock) and **Amazon S3**.
+[![Live demo](https://img.shields.io/badge/Live_demo-andaaz--se-9c5b3b?style=for-the-badge)](https://andaaz-se-yexkm8.amplify.app)
+[![Sample recipe](https://img.shields.io/badge/Sample_recipe-Gajar_ka_Halwa-b8955a?style=for-the-badge)](https://andaaz-se-yexkm8.amplify.app/#/demo)
 
-## The hard part, and how we handle it
+![Amazon Transcribe](https://img.shields.io/badge/Amazon_Transcribe-Hindi_speech-232F3E?logo=amazonwebservices&logoColor=white)
+![Strands Agents](https://img.shields.io/badge/Strands_Agents-recipe_%2B_vision-5c7a5f)
+![Amazon S3](https://img.shields.io/badge/Amazon_S3-media_%2B_recipes-569A31?logo=amazons3&logoColor=white)
+![AWS Lambda](https://img.shields.io/badge/AWS_Lambda-6_functions-FF9900?logo=awslambda&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
+![No framework](https://img.shields.io/badge/Frontend-plain_JS,_no_build-1d1b18)
 
-The hard part is lining up what she *says* with what she *does*, especially when "thoda sa" comes with a gesture the microphone can't capture.
+<img src="docs/intro.gif" alt="The animated intro: a Hindi voice line, the question 'how much is itna?', the Transcribe → Strands → S3 pipeline, and the step it produces" width="720">
 
-1. **Every word has a timestamp.** Amazon Transcribe returns word-level times, and we group them into short segments (by sentence, pause and speaker).
-2. **Every step points back to the video.** The recipe agent writes each step with `start_sec` and `end_sec` taken from those segments, so you can jump straight to that moment.
-3. **Vague steps are flagged, not guessed.** The agent never invents an exact quantity. It marks steps that depend on a gesture ("itna", "aise", "jab aisa ho jaye") as `vague` and keeps her words.
-4. **The video fills the gap.** For each vague step the browser grabs three frames from that moment and a second Strands agent (vision) describes what to look for: "about 3 heaped tablespoons of ghee", "carrots shrunk to two-thirds and glossy".
-5. **What still can't be known becomes a question.** The recipe ends with "Ask Dadi next time", for things like the size of her katori.
+*The 30-second intro that opens on your first visit. Replay it any time at [`#/intro`](https://andaaz-se-yexkm8.amplify.app/#/intro).*
+
+</div>
+
+---
+
+## The problem
+
+Every family has a recipe that was never written down. Ask how much ghee and you hear **"bas itna"** with a gesture. Ask how long and you hear **"jab tak tel na chhode"**. A plain transcript keeps the words and loses the meaning, because the meaning is in her hands and her pan.
+
+Andaaz Se is built around that gap. It **never invents a measurement**. When a step depends on a gesture, it flags the step, keeps her exact words, and looks at the video to describe what she actually did.
+
+## What it does
+
+| | |
+|---|---|
+| 🎙️ **Listens** | Amazon Transcribe turns Hindi or Hinglish commentary into word-level timed text, with speaker labels. |
+| ✍️ **Writes** | A Strands agent writes clear steps, keeps her quotes and sensory cues ("carrots should look glossy"), and flags every vague moment. |
+| 👀 **Watches** | For each vague step the browser grabs frames from that moment, and a vision agent describes what "itna" looked like: *"about 3 heaped tablespoons of ghee"*. |
+| ❓ **Asks** | What still can't be known becomes a list: *"Ask Dadi next time: which katori?"* |
+
+<p align="center">
+  <img src="docs/recipe.jpg" alt="A recipe page with ingredients, a step timeline, Dadi's quote and what was seen in the video" width="49%">
+  <img src="docs/recipe-dark.jpg" alt="The same recipe page in dark mode" width="49%">
+</p>
+
+## Features
+
+### Turning a recording into a recipe
+- **Every step points back to the video.** Steps carry `start_sec`/`end_sec` from the transcript. Tap **▶ 0:19** to jump there.
+- **Vague steps are flagged, not guessed.** Marked **ANDAAZ SE**, with her words kept.
+- **Seen in the video.** A second Strands agent (vision) reads frames from each vague step.
+- **Andaaz meter.** Each recipe shows how much of it was never measured out loud ("50% of this recipe: 4 of 6 ingredients, 3 of 8 steps").
+- **Real errors, not endless spinners.** A failed Transcribe job is caught by an EventBridge rule and shown in the app.
+
+### The Andaaz Decoder (`#/decoder`)
+<img src="docs/decoder.jpg" alt="The Andaaz Decoder page decoding a pasted sentence" width="100%">
+
+- **16 kitchen phrases** (*chutki bhar, mutthi bhar, ek katori, sunhera hone tak, tel chhodne tak, dheemi aanch*…) with what they usually mean and the cue to look for.
+- **Decode a sentence:** paste what she said and see every phrase explained.
+- **Hints on the recipe itself:** *"ek katori": about 150 to 200 ml*, right under the ingredient.
+- They are labelled as rough guides, because every cook's andaaz is different. That's why the app also reads the video.
+
+### Cooking from it
+<img src="docs/cook-mode.jpg" alt="Cook mode in dark theme: one large step at a time with timers" width="100%">
+
+- **Cook mode:** one big step at a time, readable from the stove, with the screen kept on.
+- **Watch** plays just that step's moment of the video, then stops.
+- **Timers** start at the low end ("10-15 min" rings at 10) and say *check now* with her cue. Several can run at once.
+- **Does mine look right?** Photograph your pan and a vision agent compares it with her frames: looks right, not yet, or gone past. The photo isn't stored.
+- **Voice control** (off by default): "aage", "peeche", "phir se", "timer", or the English words.
+- **Picks up where you left off**, timers included, for 12 hours.
+- **Tick off ingredients** and **mark steps done**, with a live progress bar. Both are remembered per recipe.
+- **Copy shopping list** copies only the ingredients you haven't ticked.
+- **Scale ½× / 2× / 3×.** Numbers scale ("1 kg" → "2 kg"). Vague amounts stay honest ("2× bas itna").
+- **Your andaaz:** note what worked for you on each vague step, and save Dadi's answers to open questions. Her words are never overwritten.
+- **Share** through WhatsApp or the share sheet, and **print** a clean recipe card.
+
+### Learning to cook by andaaz (`#/learn`)
+<img src="docs/learn.jpg" alt="Learn page with practice recipes" width="100%">
+
+- **8 practice recipes**, from masala chai to besan ladoo. Each one teaches one cue: catching milk as it rises, roasting by smell.
+- **Search by ingredient**, track what you've cooked, and **take the cue quiz**.
+
+### Look and feel
+- A calm, warm-neutral design with **light and dark themes** (remembered, and following your system setting).
+- **An animated intro** on first visit, **smooth page transitions**, cards that reveal on scroll, count-up numbers, a scrolling phrase strip, and a moving spice background tuned to the open recipe.
+- **Respects "reduce motion"**, works on phones, and works with the keyboard.
+- **Plain JavaScript, no framework, no build step.** Model text is always inserted as text, never as HTML.
+
+<p align="center"><img src="docs/home.jpg" alt="Home page" width="100%"></p>
 
 ## How it works
 
-```
-Browser ──POST /uploads──► API Lambda ──► presigned S3 URL
-   │
-   └─PUT video──► S3 uploads/{id}/video.mp4
-                      │ (S3 event)
-                      ▼
-              StartTranscription Lambda ──► Amazon Transcribe (hi-IN, speaker labels)
-                                                   │
-                                  S3 transcripts/{id}.json
-                                                   │ (S3 event)
-                                                   ▼
-                                     WriteRecipe Lambda ── Strands recipe agent (Bedrock)
-                                                   │
-                                     S3 recipes/{id}.json  ◄── GET /recipes/{id} (browser polls)
-                                                   │
-Browser grabs frames for vague steps ──PUT──► S3 frames/{id}/…  + ready.json
-                                                   │ (S3 event)
-                                                   ▼
-                                     ReadVideoCues Lambda ── Strands vision agent (Bedrock)
-                                                   │
-                                     recipe updated with "Seen in the video"
+```mermaid
+flowchart LR
+    U([📱 Browser]) -- "POST /uploads" --> API[API Lambda]
+    API -- presigned URL --> U
+    U -- "PUT video" --> S3[(Amazon S3)]
+    S3 -- "S3 event: uploads/" --> ST[StartTranscription λ]
+    ST --> TR[[Amazon Transcribe<br/>hi-IN · speaker labels]]
+    TR -- "transcripts/{id}.json" --> S3
+    TR -. "job failed (EventBridge)" .-> TF[TranscriptionFailed λ]
+    S3 -- "S3 event: transcripts/" --> WR[WriteRecipe λ<br/>Strands recipe agent]
+    WR -- "recipes/{id}.json" --> S3
+    U -- "polls GET /recipes/{id}" --> API
+    U -- "frames for vague steps" --> S3
+    S3 -- "S3 event: frames/ready.json" --> VC[ReadVideoCues λ<br/>Strands vision agent]
+    VC -- "Seen in the video" --> S3
+    U -- "pan photo" --> CP[CheckPan λ<br/>Strands vision agent]
 ```
 
-A failed Transcribe job is caught by an EventBridge rule, so the app shows a real error instead of spinning forever.
+### The hard part: lining up what she *says* with what she *does*
 
-## Cooking from it
+1. **Every word has a timestamp.** Transcribe returns word-level times, which we group into short segments by sentence, pause and speaker.
+2. **Every step is anchored to the video.** The recipe agent must take `start_sec`/`end_sec` from those segments. It can't make up times.
+3. **Structured output, not free text.** The agent returns a validated `Recipe` (pydantic) through Strands `structured_output_model`, so the frontend never parses prose.
+4. **Vague means vague.** Words like *itna, aise, jab aisa ho jaye* mark a step `vague`, and the agent is told never to turn them into numbers.
+5. **The video fills the gap.** The browser captures 3 frames around each vague step, and a vision agent writes `cue_from_video`.
+6. **What's still unknown becomes a question** for next time.
 
-**Cook mode** ("Start cooking" on any recipe) shows one step at a time, large enough to read from the stove, and keeps the screen on.
+### AWS services used
 
-- **Watch** plays only that step's moment from the video, then stops.
-- **Timers** start at the low end ("10-15 min" rings at 10) and say *check now* with her cue, not *done*. Several can run at once.
-- **Does mine look right?** Photograph your pan and a vision agent compares it with the cook's own frames for that step: looks right, not yet, or gone past, and what to do next. The photo isn't stored. It never judges whether food is safe to eat.
-- **Picks up where you left off**, timers included, if the phone reloads the page or you close it (kept in your browser for 12 hours).
-- **Voice** (off by default) understands "aage", "peeche", "phir se" and "timer", and their English equivalents. It uses the browser's speech recognition, which may send audio to the browser vendor. Browsers without it hide the button.
+| Service | Used for |
+|---|---|
+| **Amazon Transcribe** | Hindi (`hi-IN`) or auto-detected speech-to-text with word timings and speaker labels |
+| **Strands Agents** | Recipe agent (structured output) and two vision agents (video cues, pan check) |
+| **Amazon S3** | Videos, transcripts, frames, recipes, notes. S3 events drive the whole pipeline |
+| **AWS Lambda + API Gateway (HTTP API)** | 6 functions, deployed with AWS SAM |
+| **Amazon EventBridge** | Catches failed Transcribe jobs |
+| **AWS Amplify Hosting** | The static frontend, deployed on every push |
+| **GitHub Actions** | Tests on every push, and `sam build` + `sam deploy` to AWS |
 
-**Your andaaz** closes the loop. On each vague step, write what worked for you and whether to use less, the same or more next time. When Dadi answers an open question, save her answer under it. Notes are stored separately in `notes/{id}/`, so her words are never overwritten. In demo mode they stay in your browser.
-
-Like the rest of the API, notes have no sign-in yet: anyone with the API URL can read or change them.
-
-**Cooking for more people?** Pick ½×, 2× or 3× above the ingredients. Plain numbers are scaled ("1 kg" becomes "2 kg"). Vague amounts keep her words ("2× bas itna"), because scaling must not invent a measure either. Step text and times stay as recorded, and the app says so.
-
-**Share** sends the recipe as text with a link, through the phone's share sheet (WhatsApp, Messages and so on) or the clipboard. There is no sign-in, so anyone with the link can open the recipe and its video.
-
-## Learning to cook by andaaz
-
-**Learn** has eight practice recipes, from masala chai to besan ladoo. Each teaches one cue, such as catching milk as it rises or roasting by smell. They were written for this app, not taken from a recording, and the app says so. Search them by ingredient, tick them off by finishing them in cook mode, and test yourself with the quiz. Progress stays in your browser. To add a recipe, add an entry to `frontend/library.js`.
-
-**The background** is a small kitchen: steam rises and the spices of the open recipe drift past. It stands still for people who prefer reduced motion, pauses in cook mode and hidden tabs, and can be turned off in the footer.
+The Strands agents run on **Google Gemini** by default (`ModelProvider=gemini`), and switch to **Amazon Bedrock** with one parameter (`ModelProvider=bedrock`).
 
 ## Repository layout
 
 ```
-template.yaml            AWS SAM: bucket, HTTP API, 6 Lambda functions, EventBridge rule
+template.yaml              AWS SAM: bucket, HTTP API, 6 Lambda functions, EventBridge rule
+amplify.jsonc              Amplify Hosting build settings for frontend/
+.github/workflows/         ci.yml (tests) · deploy.yml (sam build + deploy)
 backend/andaaz/
-  transcript.py          Transcribe JSON -> timed segments
-  recipe.py              recipe schema + Strands recipe agent
-  cues.py                Strands vision agents: vague steps, and comparing your pan
-  transcribe.py          start/check Transcribe jobs
-  storage.py             S3 layout, status, presigned URLs
-  pipeline.py            the two agent stages (shared by Lambda and CLI)
-  handlers.py            Lambda entry points
-  cli.py                 run everything from your laptop
-backend/tests/           pytest (fake S3 via moto, fake agents; no AWS needed)
-frontend/                static site: index.html, app.js, cook.js (cook mode), notes.js (your andaaz), check.js (does mine look right?), scale.js (servings), share.js, learn.js and library.js (practice recipes, quiz), backdrop.js (moving background), style.css, config.js
-samples/                 sample Hindi transcript + the recipe it produces (used by demo mode)
+  config.py                settings from environment variables
+  transcript.py            Transcribe JSON → timed segments
+  recipe.py                recipe schema + Strands recipe agent (Gemini or Bedrock)
+  cues.py                  Strands vision agents: vague steps, and checking your pan
+  transcribe.py            start/check Transcribe jobs
+  storage.py               S3 layout, status, presigned URLs
+  pipeline.py              the agent stages (shared by Lambda and CLI)
+  handlers.py              Lambda entry points
+  cli.py                   run everything from your laptop
+backend/tests/             pytest (fake S3 via moto, fake agents; no AWS needed)
+frontend/
+  index.html · style.css   page shell and design system (light + dark)
+  app.js                   router, upload, polling, recipe view
+  intro.js                 the animated intro
+  decoder.js               the Andaaz Decoder
+  ui.js                    theme, motion, ingredient ticks, step tracker, andaaz meter
+  cook.js                  cook mode, timers, voice
+  check.js · notes.js      does mine look right? · your andaaz
+  scale.js · share.js      servings · sharing
+  learn.js · library.js    practice recipes and quiz
+  backdrop.js              moving spice background
+samples/                   sample Hindi transcript + the recipe it produces (demo mode)
+docs/                      screenshots and the intro GIF used in this README
 ```
 
-## Run it
+## Run it yourself
 
 ### 0. What you need
-
-- An AWS account and the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html), signed in (`aws configure`).
-- The [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html).
-- Python 3.14 (or Docker, then use `sam build --use-container`).
-- Bedrock model access. Use **us-east-1** or **us-west-2**. Open the Bedrock console in that region and make sure you can use an Anthropic Claude model (first-time Anthropic use may ask for a short use-case form). By default Strands uses `global.anthropic.claude-sonnet-4-6`. To use another model, pass `ModelId` when deploying.
+- An AWS account, the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) (`aws configure`) and the [AWS SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html)
+- Python 3.14
+- A Gemini API key from [Google AI Studio](https://aistudio.google.com/apikey), or Bedrock model access if you use `ModelProvider=bedrock`
 
 ### 1. Try the frontend with no backend
-
 ```bash
 python -m http.server 8080 -d frontend
 # open http://localhost:8080/#/demo
 ```
 
 ### 2. Deploy the backend
+**With GitHub Actions (recommended, needed on Windows):** add the repository secrets `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `GEMINI_API_KEY`. Every push to `main` then runs `sam build` and `sam deploy` on Linux and prints the stack outputs.
 
+**From your machine (Linux or macOS):**
 ```bash
 sam build
-sam deploy --guided
-#   Stack name: andaaz-se        (lowercase; it becomes part of the bucket name)
-#   Region: us-east-1
-#   ModelId: (leave empty, or e.g. global.anthropic.claude-sonnet-4-6)
-#   LanguageMode: hi-IN          (or "auto" for heavy Hindi/English switching)
-#   AllowedOrigin: *             (tighten to your site URL once it is deployed)
+sam deploy --guided --parameter-overrides GeminiApiKey=YOUR_KEY
+#   Stack name: andaaz-se   Region: us-east-1
+#   LanguageMode: hi-IN (or "auto" for heavy Hindi/English switching)
+#   AllowedOrigin: *  (tighten to your site URL later)
 ```
-
 Copy the `ApiUrl` output into `frontend/config.js`:
-
 ```js
 window.ANDAAZ_API = "https://abc123.execute-api.us-east-1.amazonaws.com";
 ```
 
 ### 3. Host the frontend
-
-Easiest: **AWS Amplify Hosting → Deploy without Git**, then upload a zip of the `frontend/` folder. Or connect this GitHub repo in Amplify and set the app root to `frontend`. Then redeploy the backend with `AllowedOrigin` set to your Amplify URL.
+Connect this repo in **AWS Amplify Hosting** and set the app root to `frontend`. `amplify.jsonc` already has the build settings (`npm run build` → `dist`). Amplify redeploys on every push.
 
 ### 4. Command line (no web app)
-
 ```bash
-cd backend
-pip install -r requirements.txt
-export AWS_REGION=us-east-1
+cd backend && pip install -r requirements.txt
+export AWS_REGION=us-east-1 GEMINI_API_KEY=YOUR_KEY
 
-# Only the recipe agent, on the bundled sample transcript (needs Bedrock only):
+# Only the recipe agent, on the bundled sample transcript:
 python -m andaaz.cli --transcript ../samples/transcript_halwa.json --dish "gajar ka halwa" --cook Dadi
 
-# Full run on your own video (uploads to the bucket, runs Transcribe, then the agents):
-python -m andaaz.cli dadi.mp4 --bucket <MediaBucketName output> --dish "gajar ka halwa" --cook Dadi --frames
+# Full run on your own video (uploads, runs Transcribe, then the agents):
+python -m andaaz.cli dadi.mp4 --bucket <MediaBucketName> --dish "gajar ka halwa" --cook Dadi --frames
 ```
-
-`--frames` needs `ffmpeg` installed and runs the video-cue agent on the vague steps.
+`--frames` needs `ffmpeg` and runs the video-cue agent on the vague steps.
 
 ### 5. Tests
-
 ```bash
 pip install -r backend/requirements-dev.txt
 python -m pytest backend/tests -q
 ```
-
 The tests use a fake S3 and fake agents, so they need no AWS account. CI runs them on every push.
 
-## Recording tips
+## Honest limits
+- **No sign-in yet.** Anyone with a recipe link can open it and its video, and anyone with the API URL can read or change notes.
+- **Decoder ranges are typical, not exact.** They're there to help you start, and the video is the real answer.
+- **The pan check never judges food safety.**
+- **Voice control** uses the browser's speech recognition, which may send audio to the browser vendor.
 
-- Prop the phone so it sees the pan **and** her hands. The video-cue agent can only describe what is in frame.
-- Ask questions out loud: "kitna, dadi?", "kab tak?". Her answers become the best cues.
-- Record in MP4 if you can. An iPhone `.mov` can be converted without re-encoding: `ffmpeg -i in.mov -c copy out.mp4`.
-- Transcribe takes roughly as long as the video, so test with a 3–5 minute clip first.
+---
 
-## Settings
+<div align="center">
 
-| Setting | Where | Default | What it does |
-|---|---|---|---|
-| `ModelId` | deploy parameter | Strands default | Bedrock model or inference profile for both agents |
-| `LanguageMode` | deploy parameter | `hi-IN` | `hi-IN`, `en-IN`, or `auto` (detects Hindi and English in one recording) |
-| `AllowedOrigin` | deploy parameter | `*` | Who may call the API and upload to the bucket |
-| `MAX_CUE_STEPS` | Lambda env | `8` | Most vague steps the vision agent reads per recipe |
+Built for **Winter Hacks** with Amazon Transcribe, Strands Agents and Amazon S3.
 
-## Cost
+*For every dadi, nani and mummy whose recipes live in their hands.*
 
-For a 10-minute video: Transcribe bills per second of audio, plus one Bedrock call for the recipe and one per vague step (up to 8). Each "Does mine look right?" photo is one more Bedrock call. Lambda, S3 and API Gateway usage stays tiny at hackathon scale. Delete everything with `sam delete` when you're done (empty the bucket first).
-
-## What's next
-
-- Sign-in with Amazon Cognito so families keep private recipe books.
-- Export a recipe card to PDF.
-- Speaker naming ("Dadi" vs "me") instead of `spk_0`.
-- Feed the family's notes back to the recipe agent, so the next version starts from them.
-
-## License
-
-MIT
+</div>
