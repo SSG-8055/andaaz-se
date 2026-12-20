@@ -77,16 +77,30 @@ Rules:
 
 
 def make_agent(system_prompt: str):
-    """Create a Strands agent on Amazon Bedrock. Imported lazily so tests need no AWS libraries."""
+    """Create a Strands agent on Gemini or Amazon Bedrock. Imported lazily so tests need no cloud libraries."""
     from strands import Agent
-    from strands.models import BedrockModel
 
     from . import config
 
-    model_args = {"temperature": 0.2, "region_name": config.region()}
-    if config.model_id():
-        model_args["model_id"] = config.model_id()
-    return Agent(model=BedrockModel(**model_args), system_prompt=system_prompt, callback_handler=None)
+    if config.model_provider() == "gemini":
+        from strands.models.gemini import GeminiModel
+
+        api_key = config.gemini_api_key()
+        if not api_key:
+            raise RuntimeError("GEMINI_API_KEY is not set. Add it as a GitHub secret and redeploy.")
+        model = GeminiModel(
+            client_args={"api_key": api_key},
+            model_id=config.model_id() or "gemini-flash-latest",
+            params={"temperature": 0.2},
+        )
+    else:
+        from strands.models import BedrockModel
+
+        model_args = {"temperature": 0.2, "region_name": config.region()}
+        if config.model_id():
+            model_args["model_id"] = config.model_id()
+        model = BedrockModel(**model_args)
+    return Agent(model=model, system_prompt=system_prompt, callback_handler=None)
 
 
 def build_prompt(segments: list[Segment], dish_hint: str | None = None, cook_hint: str | None = None) -> str:

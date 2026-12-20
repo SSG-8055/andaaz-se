@@ -2,13 +2,23 @@ AWSTemplateFormatVersion: "2010-09-09"
 Transform: AWS::Serverless-2016-10-31
 Description: >
   Andaaz Se - turn a recording of someone cooking into a recipe a first-timer can follow.
-  S3 upload -> Amazon Transcribe -> Strands recipe agent (Bedrock) -> video-cue agent.
+  S3 upload -> Amazon Transcribe -> Strands recipe agent (Gemini or Bedrock) -> video-cue agent.
 
 Parameters:
+  ModelProvider:
+    Type: String
+    Default: gemini
+    AllowedValues: [gemini, bedrock]
+    Description: Model provider for the Strands agents.
+  GeminiApiKey:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Google AI Studio API key (used when ModelProvider is gemini).
   ModelId:
     Type: String
     Default: ""
-    Description: Bedrock model or inference profile id for the Strands agents. Empty = Strands default.
+    Description: Model id for the chosen provider. Empty = default (gemini-flash-latest, or the Strands Bedrock default).
   LanguageMode:
     Type: String
     Default: hi-IN
@@ -29,6 +39,8 @@ Globals:
     Environment:
       Variables:
         MEDIA_BUCKET: !Sub "andaaz-se-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}"
+        MODEL_PROVIDER: !Ref ModelProvider
+        GEMINI_API_KEY: !Ref GeminiApiKey
         MODEL_ID: !Ref ModelId
         LANGUAGE_MODE: !Ref LanguageMode
         # Strands sends OpenTelemetry traces only when configured; keep Lambda logs quiet.

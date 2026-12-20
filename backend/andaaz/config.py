@@ -19,8 +19,18 @@ def region() -> str:
     return env("AWS_REGION", env("AWS_DEFAULT_REGION", "us-east-1"))
 
 
-# Bedrock model used by the Strands agents. Leave empty to use the Strands default.
-# Any model you have enabled in the Bedrock console works, e.g. a "global." or "us." inference profile id.
+# Which model provider the Strands agents use: "gemini" (Google AI Studio API key)
+# or "bedrock" (needs Bedrock model access on the AWS account).
+def model_provider() -> str:
+    return env("MODEL_PROVIDER", "gemini").lower()
+
+
+def gemini_api_key() -> str | None:
+    return env("GEMINI_API_KEY")
+
+
+# Model id for the chosen provider. Empty = a sensible default
+# ("gemini-flash-latest" for Gemini, the Strands default for Bedrock).
 def model_id() -> str | None:
     return env("MODEL_ID")
 

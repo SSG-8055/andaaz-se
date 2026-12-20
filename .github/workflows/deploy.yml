@@ -27,5 +27,6 @@ jobs:
           sam deploy --stack-name andaaz-se --resolve-s3
           --capabilities CAPABILITY_IAM
           --no-confirm-changeset --no-fail-on-empty-changeset
+          --parameter-overrides "GeminiApiKey=${{ secrets.GEMINI_API_KEY }}"
       - name: Show ApiUrl
         run: aws cloudformation describe-stacks --stack-name andaaz-se --query "Stacks[0].Outputs" --output table
