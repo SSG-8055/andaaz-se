@@ -102,7 +102,7 @@ function openCookMode({ id, localId, onFinish, recipe, scale, videoUrl, freshVid
         video ? h("button", { class: "btn ghost", type: "button", onclick: replay }, `▶ Watch ${cookName}`) : null,
         seconds ? h("button", { class: "btn ghost", type: "button", onclick: startTimer }, `Start ${fmtTime(seconds)} timer`) : null,
         canSpeak ? h("button", { class: "btn ghost", type: "button", onclick: readAloud }, "Read aloud") : null),
-      id && (step.vague || step.cue_from_speech) ? panCheck(id, step, cookName) : null,
+      step.vague || step.cue_from_speech ? panCheck({ id, localId, step, cookName, frames }) : null,
       step.vague ? notes.box("step", step.n, cookName) : null,
     ].filter(Boolean);
   }

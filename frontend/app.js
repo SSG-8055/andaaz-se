@@ -60,6 +60,7 @@ function route() {
     return showIntro();
   }
   if (hash === "#/decoder") return showDecoder();
+  if (hash === "#/vision") return showVision();
   const m = hash.match(/^#\/r\/([a-f0-9]{12})$/);
   if (m) return showRecipePage(m[1]);
   if (hash === "#/demo") return showDemo();

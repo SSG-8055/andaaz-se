@@ -106,6 +106,9 @@ Resources:
         SaveNote:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}/notes", Method: POST }
+        SaveLesson:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}/lessons", Method: POST }
 
   CheckPanFunction:
     Type: AWS::Serverless::Function

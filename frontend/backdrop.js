@@ -1,5 +1,5 @@
 // The moving kitchen behind the page: steam rising, and the spices of whatever recipe is open drifting past.
-// Scrolling stirs them. It stops for reduced motion, hidden tabs and cook mode, and has its own off switch.
+// Scrolling stirs them and the pointer pushes them aside. Near ones are bigger and faster than far ones. It stops for reduced motion, hidden tabs and cook mode, and has its own off switch.
 
 const TURN = Math.PI * 2;
 const oval = (c, x, w, t) => { c.beginPath(); c.ellipse(x, 0, w, t, 0, 0, TURN); c.fill(); };
@@ -41,13 +41,18 @@ const backdrop = (() => {
   let puffs = [];
   let width = 0, height = 0, stir = 0, lastScroll = 0, last = 0, frame = 0;
   let off = false;
+  const pointer = { x: -999, y: -999 };
+  const dark = () => document.documentElement.dataset.theme === "dark";
 
   function scatter() {
     const n = Math.min(46, Math.max(16, Math.round((width * height) / 30000)));
-    bits = Array.from({ length: n }, (_, i) => ({
-      kind: kinds[i % kinds.length], x: rand(0, width), y: rand(0, height), size: rand(10, 20),
-      fall: rand(6, 18), sway: rand(0, TURN), turn: rand(0, TURN), spin: rand(-0.4, 0.4),
-    }));
+    bits = Array.from({ length: n }, (_, i) => {
+      const near = rand(0.45, 1.3); // depth
+      return {
+        kind: kinds[i % kinds.length], x: rand(0, width), y: rand(0, height), near, size: 16 * near, fall: rand(9, 18) * near,
+        sway: rand(0, TURN), turn: rand(0, TURN), spin: rand(-0.4, 0.4), vx: 0, vy: 0,
+      };
+    });
     puffs = Array.from({ length: 9 }, () => ({ x: rand(0, width), life: rand(0, 1), r: rand(70, 150), speed: rand(0.05, 0.1) }));
   }
 
@@ -65,6 +70,8 @@ const backdrop = (() => {
 
   function draw(dt) {
     ctx.clearRect(0, 0, width, height);
+    const night = dark();
+    const warm = night ? "235,190,140" : "205,120,50";
     for (const p of puffs) {
       p.life += p.speed * dt;
       if (p.life > 1) { p.life = 0; p.x = rand(0, width); }
@@ -72,21 +79,32 @@ const backdrop = (() => {
       const y = height * (1.05 - p.life * 0.8);
       const r = p.r * (0.6 + p.life);
       const steam = ctx.createRadialGradient(x, y, 0, x, y, r);
-      steam.addColorStop(0, `rgba(224,161,0,${0.13 * Math.sin(p.life * Math.PI)})`);
-      steam.addColorStop(1, "rgba(224,161,0,0)");
+      steam.addColorStop(0, `rgba(${warm},${(night ? 0.1 : 0.15) * Math.sin(p.life * Math.PI)})`);
+      steam.addColorStop(1, `rgba(${warm},0)`);
       ctx.fillStyle = steam;
       ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
     stir *= Math.exp(-2.5 * dt);
     ctx.lineCap = "round";
-    ctx.globalAlpha = 0.28;
     for (const b of bits) {
       b.sway += dt * 0.6;
       b.turn += (b.spin + stir * 0.02) * dt;
-      b.x += Math.sin(b.sway) * 8 * dt;
-      b.y += (b.fall - stir) * dt;
+      const px = b.x - pointer.x, py = b.y - pointer.y, gap = Math.hypot(px, py) || 1;
+      if (gap < 150) {
+        b.vx += (px / gap) * (150 - gap) * 5 * dt;
+        b.vy += (py / gap) * (150 - gap) * 5 * dt;
+      }
+      b.vx *= Math.exp(-1.6 * dt);
+      b.vy *= Math.exp(-1.6 * dt);
+      b.x += (Math.sin(b.sway) * 10 * b.near + b.vx) * dt;
+      b.y += (b.fall - stir * b.near + b.vy) * dt;
+      if (b.x < -30) b.x = width + 30;
+      else if (b.x > width + 30) b.x = -30;
       if (b.y > height + 30) { b.y = -30; b.x = rand(0, width); }
       else if (b.y < -30) { b.y = height + 30; b.x = rand(0, width); }
+      // Fainter behind the text in the middle, stronger in the margins.
+      const edge = Math.min(1, Math.abs(b.x - width / 2) / (width / 2));
+      ctx.globalAlpha = (night ? 0.5 : 0.42) * (0.4 + 0.6 * edge) * Math.min(1, b.near);
       ctx.save();
       ctx.translate(b.x, b.y);
       ctx.rotate(b.turn);
@@ -123,7 +141,10 @@ const backdrop = (() => {
         if (moving()) stir = Math.max(-260, Math.min(260, stir + (scrollY - lastScroll) * 0.8));
         lastScroll = scrollY;
       }, { passive: true });
+      addEventListener("pointermove", (e) => { pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+      document.addEventListener("pointerleave", () => { pointer.x = pointer.y = -999; });
       document.addEventListener("visibilitychange", update);
+      new MutationObserver(() => { if (!off && !moving()) draw(0); }).observe(document.documentElement, { attributeFilter: ["data-theme"] });
       calm.addEventListener("change", update);
       resize();
       update();
