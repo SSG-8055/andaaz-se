@@ -6,6 +6,7 @@ venv/
 .aws-sam/
 samconfig.toml
 out/
+frontend/dist/
 .env
 .DS_Store
 *.mov

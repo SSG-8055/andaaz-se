@@ -2,7 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from andaaz.cues import VideoCue, apply_cue
+from andaaz.cues import PanCheck, VideoCue, apply_cue, compare_pan
 from andaaz.recipe import Recipe, build_prompt, build_recipe, normalize
 from andaaz.transcript import parse_transcribe_json
 
@@ -70,3 +70,13 @@ def test_apply_cue(halwa_recipe):
     recipe = Recipe.model_validate(halwa_recipe)
     apply_cue(recipe, 6, VideoCue(cue="Small steel bowl, half full.", estimated_quantity="1/3 cup", confident=False))
     assert recipe.steps[5].cue_from_video == "Small steel bowl, half full. (roughly 1/3 cup) (unclear in the video)"
+
+
+def test_compare_pan_puts_the_learners_photo_last(halwa_recipe):
+    step = Recipe.model_validate(halwa_recipe).steps[3]
+    factory = fake_agent_factory(PanCheck(verdict="ready", advice="Pour in the milk."))
+    assert compare_pan(step, [b"a", b"b"], b"mine", agent_factory=factory).verdict == "ready"
+    content = factory.calls[0][1]
+    assert [c["image"]["source"]["bytes"] for c in content if "image" in c] == [b"a", b"b", b"mine"]
+    compare_pan(step, [], b"mine", agent_factory=factory)
+    assert "no frames" in factory.calls[1][1][0]["text"]

@@ -1,10 +1,10 @@
 // "Your andaaz": what the family used for a vague step, and the cook's answers to open questions.
-// Saved through the API, or in this browser only when running the demo.
+// Saved through the API, or in this browser only for the demo and practice recipes.
 
 const VERDICTS = { less: "a little less", same: "the same again", more: "a little more" };
 
-function createNotes(recipeId) {
-  const DEMO_KEY = "andaaz-demo-notes";
+function createNotes(recipeId, localId) {
+  const LOCAL_KEY = `andaaz-${localId}-notes`;
   const items = new Map();
   const listeners = [];
   const keyOf = (kind, n) => `${kind}-${n}`;
@@ -13,7 +13,7 @@ function createNotes(recipeId) {
   async function load() {
     const list = recipeId
       ? (await api(`/recipes/${recipeId}/notes`)).notes
-      : JSON.parse(localStorage.getItem(DEMO_KEY) || "[]");
+      : JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
     for (const note of list) items.set(keyOf(note.kind, note.n), note);
     notify();
   }
@@ -28,7 +28,7 @@ function createNotes(recipeId) {
     const key = keyOf(kind, n);
     if (note) items.set(key, note);
     else items.delete(key);
-    if (!recipeId) localStorage.setItem(DEMO_KEY, JSON.stringify([...items.values()]));
+    if (!recipeId) localStorage.setItem(LOCAL_KEY, JSON.stringify([...items.values()]));
     notify(key);
   }
 

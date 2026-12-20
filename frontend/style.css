@@ -29,6 +29,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 0 20px 60px; }
 .topbar { max-width: 1120px; margin: 0 auto; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
 .brand { font: 700 1.5rem var(--serif); color: var(--ink); text-decoration: none; }
 .brand span { color: var(--gajar); }
+.topbar nav { display: flex; gap: 20px; }
+.topbar a { white-space: nowrap; }
 .topbar nav a { font-weight: 500; text-decoration: none; }
 .foot { text-align: center; color: var(--muted); font-size: .85rem; padding: 30px 20px; }
 
@@ -125,12 +127,53 @@ blockquote .who { font-family: var(--sans); font-size: .8rem; color: var(--muted
 }
 
 @media print {
-  .topbar, .foot, .no-print, .demo-banner, .frames, .cue-status { display: none !important; }
+  .topbar, .foot, .backdrop, .no-print, .demo-banner, .frames, .cue-status { display: none !important; }
   body { background: #fff; }
   .card { border: 0; padding: 0; box-shadow: none; }
   .recipe-grid { grid-template-columns: 1fr; }
   .step { break-inside: avoid; }
 }
+
+/* ---------- moving kitchen background ---------- */
+.backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+.backdrop[hidden] { display: none; }
+
+/* ---------- learn ---------- */
+.learn { margin: 10px 0 40px; }
+.learn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; margin: 16px 0 24px; }
+.learn-card { display: block; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-decoration: none; transition: transform .15s, border-color .15s; }
+.learn-card:hover, .learn-card:focus-visible { border-color: var(--haldi); transform: translateY(-3px); }
+.learn-card h3 { margin: 6px 0 4px; }
+.learn-card p { margin: 0 0 10px; }
+.learn-emoji { font-size: 2rem; line-height: 1; }
+.learn-progress { width: 100%; max-width: 420px; height: 10px; accent-color: var(--leaf); }
+.learn-search { display: block; max-width: 480px; }
+.learn-search span { display: block; margin-bottom: 6px; font-weight: 600; }
+.quiz { max-width: 640px; }
+.quiz-options { display: grid; gap: 10px; }
+.quiz-option { padding: 13px 16px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.quiz-option:hover:enabled { border-color: var(--haldi); }
+.quiz-option:disabled { cursor: default; }
+.quiz-option.right { border-color: var(--leaf); background: #e3f1e5; }
+.quiz-option.wrong { border-color: var(--gajar); background: var(--gajar-soft); }
+@media (prefers-reduced-motion: reduce) { .learn-card { transition: none; } .learn-card:hover { transform: none; } }
+
+/* ---------- scaling and sharing ---------- */
+.scale { display: flex; gap: 6px; margin-bottom: 8px; }
+.scale .chip { min-width: 48px; padding: 6px 12px; text-align: center; }
+.scale .chip[aria-pressed=true] { background: var(--gajar); border-color: var(--gajar); color: #fff; }
+.scale-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: var(--ghee); font-size: 1rem; }
+.scale-note[hidden], .chip[hidden], .share-status:empty { display: none; }
+.share-status { margin: 10px 0 0; }
+
+/* ---------- does mine look right? ---------- */
+.pan-check { margin: 18px 0; }
+.check { display: flex; gap: 16px; align-items: flex-start; margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--ghee); }
+.check-ready { background: #e3f1e5; }
+.check-gone_past { background: var(--gajar-soft); }
+.check img { width: 130px; border-radius: 10px; flex: none; }
+.check p { margin: 4px 0 0; }
+.check .small { font-size: .85rem; }
 
 /* ---------- your andaaz ---------- */
 .link { background: none; border: 0; padding: 4px 0; color: var(--gajar); font: 600 .92rem var(--sans); cursor: pointer; text-decoration: underline; }

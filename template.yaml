@@ -95,6 +95,23 @@ Resources:
           Type: HttpApi
           Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}/notes", Method: POST }
 
+  CheckPanFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: andaaz.handlers.check_pan
+      Timeout: 29 # HTTP APIs give up after 30 seconds
+      Policies:
+        - S3ReadPolicy:
+            BucketName: !Sub "andaaz-se-${AWS::AccountId}-${AWS::Region}-${AWS::StackName}"
+        - Statement:
+            - Effect: Allow
+              Action: [bedrock:InvokeModel, bedrock:InvokeModelWithResponseStream]
+              Resource: "*"
+      Events:
+        CheckPan:
+          Type: HttpApi
+          Properties: { ApiId: !Ref HttpApi, Path: "/recipes/{id}/check", Method: POST }
+
   StartTranscriptionFunction:
     Type: AWS::Serverless::Function
     Properties:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import binascii
 import json
 import logging
 import re
@@ -10,7 +11,8 @@ import time
 import uuid
 from urllib.parse import unquote_plus
 
-from . import pipeline, storage, transcribe
+from . import cues, pipeline, storage, transcribe
+from .recipe import Recipe
 
 logging.getLogger().setLevel(logging.INFO)
 log = logging.getLogger(__name__)
@@ -29,6 +31,7 @@ VIDEO_TYPES = {
     "audio/ogg": "ogg",
 }
 VERDICTS = ("less", "same", "more")  # what to do next time
+MAX_PHOTO_BYTES = 2_000_000  # the browser sends far less
 
 
 # ---------- HTTP API ----------
@@ -40,12 +43,13 @@ def _response(status: int, body) -> dict:
 
 def _body(event) -> dict:
     raw = event.get("body") or "{}"
-    if event.get("isBase64Encoded"):
-        raw = base64.b64decode(raw).decode()
     try:
-        return json.loads(raw)
-    except json.JSONDecodeError:
+        if event.get("isBase64Encoded"):
+            raw = base64.b64decode(raw).decode()
+        body = json.loads(raw)
+    except ValueError:
         return {}
+    return body if isinstance(body, dict) else {}
 
 
 def _clean(text, limit: int = 80) -> str | None:
@@ -121,8 +125,8 @@ def create_frame_uploads(recipe_id: str, body: dict) -> dict:
     allowed = set(status.get("vague_steps", []))
     frames = []
     for f in (body.get("frames") or [])[:32]:
-        step, index = int(f.get("step", -1)), int(f.get("index", -1))
-        if step in allowed and 0 <= index < 4:
+        step, index = (f.get("step"), f.get("index")) if isinstance(f, dict) else (None, None)
+        if type(step) is int and type(index) is int and step in allowed and 0 <= index < 4:
             key = storage.frame_key(recipe_id, step, index)
             frames.append({"step": step, "index": index, "key": key, "url": storage.presign_put(key, "image/jpeg")})
 
@@ -162,6 +166,35 @@ def save_note(recipe_id: str, body: dict) -> dict:
     return _response(200, {"note": note})
 
 
+def check_pan(event, context):
+    """POST /recipes/{id}/check: does the family's pan look like the cook's did at this step?
+
+    Its own Lambda because it waits for the model. The photo is compared and dropped, never stored.
+    """
+    recipe_id = (event.get("pathParameters") or {}).get("id", "")
+    if not ID_RE.match(recipe_id):
+        return _response(404, {"error": "not found"})
+    body = _body(event)
+    try:
+        photo = base64.b64decode(body.get("photo") or "", validate=True)
+    except (TypeError, ValueError, binascii.Error):
+        photo = b""
+    if not photo.startswith(b"\xff\xd8") or len(photo) > MAX_PHOTO_BYTES:
+        return _response(400, {"error": "send one JPEG photo under 2 MB"})
+    try:
+        recipe = storage.get_json(storage.recipe_key(recipe_id))
+        if not recipe:
+            return _response(409, {"error": "recipe not ready"})
+        step = next((s for s in Recipe.model_validate(recipe).steps if s.n == body.get("n")), None)
+        if step is None:
+            return _response(400, {"error": "no such step"})
+        check = cues.compare_pan(step, storage.step_frames(recipe_id, step.n), photo)
+        return _response(200, {"check": check.model_dump()})
+    except Exception:
+        log.exception("pan check failed")
+        return _response(502, {"error": "the photo could not be compared, try again"})
+
+
 # ---------- S3 / EventBridge triggers ----------
 
 
@@ -175,8 +208,8 @@ def start_transcription(event, context):
     for key in _s3_keys(event):
         recipe_id = key.split("/")[1]
         try:
-            transcribe.start(recipe_id, key)
-            storage.set_status(recipe_id, "transcribing")
+            if transcribe.start(recipe_id, key):
+                storage.set_status(recipe_id, "transcribing")
         except Exception as exc:
             log.exception("could not start transcription")
             storage.set_status(recipe_id, "failed", error=f"Could not start transcription: {exc}")

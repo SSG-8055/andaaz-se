@@ -1,5 +1,6 @@
 """End-to-end checks of the Lambda handlers against a fake S3 (moto). No real AWS calls."""
 
+import base64
 import json
 
 import pytest
@@ -139,3 +140,77 @@ def test_notes_reject_unknown_targets(aws, halwa_recipe, target):
     rid = "abcdef012345"
     aws.put_json(aws.recipe_key(rid), halwa_recipe)
     assert call("POST /recipes/{id}/notes", {"text": "hi", **target}, rid)[0] == 400
+
+
+def test_duplicate_upload_event_keeps_the_recipe(aws, monkeypatch):
+    from andaaz import handlers, transcribe
+
+    transcribe.client.cache_clear()
+    rid = call("POST /uploads", {"contentType": "video/mp4"})[1]["id"]
+    event = s3_event(aws.video_key(rid, "mp4"))
+    aws.s3().put_object(Bucket="andaaz-test", Key=aws.video_key(rid, "mp4"), Body=b"video")
+    handlers.start_transcription(event, None)
+    assert aws.get_json(aws.status_key(rid))["status"] == "transcribing"
+    aws.set_status(rid, "ready")
+    handlers.start_transcription(event, None)  # S3 may deliver the same event twice
+    assert aws.get_json(aws.status_key(rid))["status"] == "ready"
+    transcribe.client.cache_clear()
+
+
+@pytest.mark.parametrize("raw", ["[]", "null", "not json", '"text"'])
+def test_odd_bodies_are_client_errors(aws, halwa_recipe, raw):
+    from andaaz.handlers import api
+
+    rid = "abcdef012345"
+    aws.put_json(aws.recipe_key(rid), halwa_recipe)
+    event = {"routeKey": "POST /recipes/{id}/notes", "body": raw, "pathParameters": {"id": rid}}
+    assert api(event, None)["statusCode"] == 400
+
+
+def test_odd_frame_requests_are_skipped(aws):
+    rid = "abcdef012345"
+    aws.set_status(rid, "ready", vague_steps=[2])
+    frames = [None, {"step": "x"}, {"step": 2, "index": None}, {"step": 2, "index": 1}]
+    code, out = call("POST /recipes/{id}/frames", {"frames": frames}, rid)
+    assert code == 200 and [(f["step"], f["index"]) for f in out["frames"]] == [(2, 1)]
+
+
+JPEG = b"\xff\xd8photo"
+
+
+def check(body, rid="abcdef012345"):
+    from andaaz.handlers import check_pan
+
+    resp = check_pan({"body": json.dumps(body), "pathParameters": {"id": rid}}, None)
+    return resp["statusCode"], json.loads(resp["body"])
+
+
+def test_pan_check_compares_with_the_cooks_frames(aws, monkeypatch, halwa_recipe):
+    from andaaz import cues
+
+    rid = "abcdef012345"
+    photo = base64.b64encode(JPEG).decode()
+    assert check({"n": 4, "photo": photo})[0] == 409  # no recipe yet
+    aws.put_json(aws.recipe_key(rid), halwa_recipe)
+    for i in range(2):
+        aws.s3().put_object(Bucket="andaaz-test", Key=aws.frame_key(rid, 4, i), Body=b"frame%d" % i)
+    seen = {}
+
+    def fake(step, frames, pan):
+        seen.update(n=step.n, frames=frames, pan=pan)
+        return cues.PanCheck(verdict="not_yet", advice="Roast until darker.")
+
+    monkeypatch.setattr(cues, "compare_pan", fake)
+    assert check({"n": 4, "photo": photo}) == (200, {"check": {"verdict": "not_yet", "advice": "Roast until darker."}})
+    assert seen == {"n": 4, "frames": [b"frame0", b"frame1"], "pan": JPEG}
+    assert check({"n": 99, "photo": photo})[0] == 400
+    assert check({"n": 4, "photo": photo}, "nope")[0] == 404
+    for bad in (None, 5, "!!", base64.b64encode(b"GIF89a").decode(), base64.b64encode(JPEG + b"x" * 2_000_000).decode()):
+        assert check({"n": 4, "photo": bad})[0] == 400
+
+    def boom(*a):
+        raise RuntimeError("secret detail")
+
+    monkeypatch.setattr(cues, "compare_pan", boom)
+    code, out = check({"n": 4, "photo": photo})
+    assert code == 502 and "secret" not in out["error"]
