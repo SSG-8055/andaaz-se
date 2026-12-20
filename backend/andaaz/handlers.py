@@ -32,6 +32,9 @@ VIDEO_TYPES = {
 }
 VERDICTS = ("less", "same", "more")  # what to do next time
 MAX_PHOTO_BYTES = 2_000_000  # the browser sends far less
+PAN_LABELS = ("ready", "not_yet", "gone_past")
+# What the browser measures in a pan photo, and the range each number can have.
+MEASURES = {"L": (0, 100), "a": (-128, 128), "b": (-128, 128), "shine": (0, 1), "texture": (0, 100)}
 
 
 # ---------- HTTP API ----------
@@ -78,6 +81,8 @@ def api(event, context):
             return _response(200, {"notes": storage.list_notes(recipe_id)})
         if route == "POST /recipes/{id}/notes":
             return save_note(recipe_id, _body(event))
+        if route == "POST /recipes/{id}/lessons":
+            return save_lesson(recipe_id, _body(event))
         return _response(404, {"error": f"unknown route {route}"})
     except Exception as exc:
         log.exception("api error")
@@ -166,6 +171,33 @@ def save_note(recipe_id: str, body: dict) -> dict:
     return _response(200, {"note": note})
 
 
+def _measured(raw) -> dict | None:
+    """Keep only plain numbers in range: this text reaches the model."""
+    if not isinstance(raw, dict):
+        return None
+    out = {}
+    for name, (low, high) in MEASURES.items():
+        value = raw.get(name)
+        if type(value) not in (int, float) or not low <= value <= high:
+            return None
+        out[name] = value
+    return out
+
+
+def save_lesson(recipe_id: str, body: dict) -> dict:
+    """The family says what a checked pan really was. The next check of that step reads it. No photo is kept."""
+    recipe = storage.get_json(storage.recipe_key(recipe_id))
+    if not recipe:
+        return _response(409, {"error": "recipe not ready"})
+    n, said, actual = body.get("n"), body.get("said"), body.get("actual")
+    if type(n) is not int or n not in {s["n"] for s in recipe["steps"]}:
+        return _response(400, {"error": "no such step"})
+    if said not in (*PAN_LABELS, "unclear") or actual not in PAN_LABELS:
+        return _response(400, {"error": "say whether it was ready, not_yet or gone_past"})
+    storage.add_lesson(recipe_id, n, {"said": said, "actual": actual, "measured": _measured(body.get("measured"))})
+    return _response(200, {"saved": True})
+
+
 def check_pan(event, context):
     """POST /recipes/{id}/check: does the family's pan look like the cook's did at this step?
 
@@ -188,7 +220,13 @@ def check_pan(event, context):
         step = next((s for s in Recipe.model_validate(recipe).steps if s.n == body.get("n")), None)
         if step is None:
             return _response(400, {"error": "no such step"})
-        check = cues.compare_pan(step, storage.step_frames(recipe_id, step.n), photo)
+        check = cues.compare_pan(
+            step,
+            storage.step_frames(recipe_id, step.n),
+            photo,
+            _measured(body.get("measured")),
+            storage.recent_lessons(recipe_id, step.n),
+        )
         return _response(200, {"check": check.model_dump()})
     except Exception:
         log.exception("pan check failed")

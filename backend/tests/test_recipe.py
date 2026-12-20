@@ -80,3 +80,15 @@ def test_compare_pan_puts_the_learners_photo_last(halwa_recipe):
     assert [c["image"]["source"]["bytes"] for c in content if "image" in c] == [b"a", b"b", b"mine"]
     compare_pan(step, [], b"mine", agent_factory=factory)
     assert "no frames" in factory.calls[1][1][0]["text"]
+
+
+def test_compare_pan_tells_the_model_what_it_got_wrong(halwa_recipe):
+    step = Recipe.model_validate(halwa_recipe).steps[3]
+    factory = fake_agent_factory(PanCheck(verdict="ready", advice="Pour in the milk."))
+    measured = {"L": 52.1, "a": 20, "b": 41.5, "shine": 0.04, "texture": 3.2}
+    lessons = [{"said": "not_yet", "actual": "ready", "measured": measured}, {"said": "ready", "actual": "gone_past", "measured": None}]
+    compare_pan(step, [], b"mine", measured, lessons, agent_factory=factory)
+    text = factory.calls[0][1][0]["text"]
+    assert "You said not_yet; the family said it was ready" in text and "goldenness 42" in text
+    compare_pan(step, [], b"mine", agent_factory=factory)
+    assert "Past checks" not in factory.calls[1][1][0]["text"]

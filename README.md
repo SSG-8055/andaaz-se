@@ -68,6 +68,8 @@ Andaaz Se is built around that gap. It **never invents a measurement**. When a s
 - **Watch** plays just that step's moment of the video, then stops.
 - **Timers** start at the low end ("10-15 min" rings at 10) and say *check now* with her cue. Several can run at once.
 - **Does mine look right?** Photograph your pan and a vision agent compares it with her frames: looks right, not yet, or gone past. The photo isn't stored.
+- **Live pan reader.** Point the camera at your pan and it compares colour, shine and texture with her frames, on your phone, with nothing uploaded. Tell it "not yet", "looks right" or "gone past" and it learns your kitchen.
+- **The AI learns from corrections.** After an AI check, say what the pan really was. The next check of that step reads those corrections.
 - **Voice control** (off by default): "aage", "peeche", "phir se", "timer", or the English words.
 - **Picks up where you left off**, timers included, for 12 hours.
 - **Tick off ingredients** and **mark steps done**, with a live progress bar. Both are remembered per recipe.
@@ -75,6 +77,11 @@ Andaaz Se is built around that gap. It **never invents a measurement**. When a s
 - **Scale ½× / 2× / 3×.** Numbers scale ("1 kg" → "2 kg"). Vague amounts stay honest ("2× bas itna").
 - **Your andaaz:** note what worked for you on each vague step, and save Dadi's answers to open questions. Her words are never overwritten.
 - **Share** through WhatsApp or the share sheet, and **print** a clean recipe card.
+
+### The Vision Lab (`#/vision`)
+- **Teach a computer what "ready" looks like.** Roast a drawn pan of besan with a slider, label a few examples, and watch it classify the rest.
+- **See what it sees:** colour, shine and texture maps, and the main colours in the pan. Works on your own photos too.
+- It's plain computer vision in the browser (`vision.js`): CIELAB colour, k-means palette and distance-weighted nearest neighbours. No model download, no upload, no AI cost.
 
 ### Learning to cook by andaaz (`#/learn`)
 <img src="docs/learn.jpg" alt="Learn page with practice recipes" width="100%">
@@ -157,7 +164,8 @@ frontend/
   decoder.js               the Andaaz Decoder
   ui.js                    theme, motion, ingredient ticks, step tracker, andaaz meter
   cook.js                  cook mode, timers, voice
-  check.js · notes.js      does mine look right? · your andaaz
+  vision.js · lab.js       on-device computer vision that learns by example · the Vision Lab
+  check.js · notes.js      does mine look right? (live and AI) · your andaaz
   scale.js · share.js      servings · sharing
   learn.js · library.js    practice recipes and quiz
   backdrop.js              moving spice background
@@ -220,7 +228,7 @@ The tests use a fake S3 and fake agents, so they need no AWS account. CI runs th
 ## Honest limits
 - **No sign-in yet.** Anyone with a recipe link can open it and its video, and anyone with the API URL can read or change notes.
 - **Decoder ranges are typical, not exact.** They're there to help you start, and the video is the real answer.
-- **The pan check never judges food safety.**
+- **The pan check never judges food safety.** The live reader sees colour and texture only, and lighting affects it.
 - **Voice control** uses the browser's speech recognition, which may send audio to the browser vendor.
 
 ---

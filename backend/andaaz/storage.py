@@ -6,6 +6,7 @@ recipes/{id}.json             the finished recipe
 frames/{id}/step-{n}-{k}.jpg  frames the browser grabbed for vague steps
 frames/{id}/ready.json        written last; triggers the video-cue agent
 status/{id}.json              progress shown in the app
+lessons/{id}/{n}/{time}.json  a pan check the family confirmed or corrected; the next check reads them
 notes/{id}/{kind}-{n}.json    what the family learned: one file per step or question,
                               so two people saving at once never overwrite each other's notes
 """
@@ -88,6 +89,20 @@ def step_frames(recipe_id: str, step: int) -> list[bytes]:
     prefix = f"frames/{recipe_id}/step-{step}-"
     resp = s3().list_objects_v2(Bucket=config.media_bucket(), Prefix=prefix, MaxKeys=4)
     return [get_bytes(o["Key"]) for o in resp.get("Contents", [])]
+
+
+def add_lesson(recipe_id: str, step: int, lesson: dict) -> None:
+    # One file each, named by time, so two people teaching at once both count.
+    put_json(f"lessons/{recipe_id}/{step}/{time.time_ns():020d}.json", lesson)
+
+
+def recent_lessons(recipe_id: str, step: int, limit: int = 8) -> list[dict]:
+    """The newest lessons for a step, oldest first."""
+    pages = s3().get_paginator("list_objects_v2").paginate(
+        Bucket=config.media_bucket(), Prefix=f"lessons/{recipe_id}/{step}/"
+    )
+    keys = sorted(o["Key"] for page in pages for o in page.get("Contents", []))
+    return [x for x in (get_json(k) for k in keys[-limit:]) if x]
 
 
 def delete(key: str) -> None:
