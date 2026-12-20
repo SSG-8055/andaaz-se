@@ -3,6 +3,6 @@
   "deploy": {
     "install": "npm install",
     "build": "npm run build",
-    "output_directory": "frontend/dist"
+    "output_directory": "dist"
   }
 }
