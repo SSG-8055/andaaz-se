@@ -17,21 +17,21 @@ function recipeText(recipe, cookName, scale) {
 }
 
 // Returns the message to show, or "" when the share sheet already made the outcome clear.
-async function shareRecipe(recipe, cookName, scale) {
-  const text = recipeText(recipe, cookName, scale);
-  const url = location.href;
+const shareRecipe = (recipe, cookName, scale) => shareText(recipe.title, recipeText(recipe, cookName, scale), location.href);
+
+async function shareText(title, text, url) {
   if (navigator.share) {
     try {
-      await navigator.share({ title: recipe.title, text, url });
+      await navigator.share({ title, text, ...(url && { url }) });
       return "";
     } catch (err) {
       if (err.name === "AbortError") return ""; // they closed the share sheet
     }
   }
   try {
-    await navigator.clipboard.writeText(`${text}\n\n${url}`);
-    return "Recipe and link copied. Paste it anywhere.";
+    await navigator.clipboard.writeText(url ? `${text}\n\n${url}` : text);
+    return "Copied. Paste it anywhere.";
   } catch {
-    return "Couldn't copy the recipe. You can share this page's address instead.";
+    return "Couldn't copy it in this browser.";
   }
 }

@@ -78,6 +78,17 @@ Andaaz Se is built around that gap. It **never invents a measurement**. When a s
 - **Your andaaz:** note what worked for you on each vague step, and save Dadi's answers to open questions. Her words are never overwritten.
 - **Share** through WhatsApp or the share sheet, and **print** a clean recipe card.
 
+- **My shopping list (`#/list`).** Collect ingredients from several recipes, tick them off in the shop, and share what's left. Amounts sit side by side and are never added up.
+- **Cooking diary.** After cooking, note how it turned out and what to change. Cook mode reminds you next time.
+
+### Recording in the app (`#/record`)
+- **Questions to ask while they cook**, in Hinglish and English: *"Kitna daala? Haath mein dikhao."*
+- **Warns you while you can still fix it** if the phone can barely hear the cook or the picture is too dark.
+- **Pause and carry on** during long waits. Nothing is uploaded until you press *Make the recipe*, and you can save a copy.
+
+### The landing page (`#/welcome`)
+- **Where the intro ends.** Drag between what she said and what you get, tap vague phrases to decode them, watch the eye judge a roasting pan, and try a timer that says "check now". All of it runs for real in the browser.
+
 ### The Vision Lab (`#/vision`)
 - **Teach a computer what "ready" looks like.** Roast a drawn pan of besan with a slider, label a few examples, and watch it classify the rest.
 - **See what it sees:** colour, shine and texture maps, and the main colours in the pan. Works on your own photos too.
@@ -160,13 +171,15 @@ backend/tests/             pytest (fake S3 via moto, fake agents; no AWS needed)
 frontend/
   index.html · style.css   page shell and design system (light + dark)
   app.js                   router, upload, polling, recipe view
-  intro.js                 the animated intro
+  intro.js · landing.js    the animated intro · the landing page it leads to
   decoder.js               the Andaaz Decoder
   ui.js                    theme, motion, ingredient ticks, step tracker, andaaz meter
   cook.js                  cook mode, timers, voice
   vision.js · lab.js       on-device computer vision that learns by example · the Vision Lab
   check.js · notes.js      does mine look right? (live and AI) · your andaaz
   scale.js · share.js      servings · sharing
+  record.js                recording in the app, with questions to ask
+  list.js · diary.js       shopping list · how it turned out
   learn.js · library.js    practice recipes and quiz
   backdrop.js              moving spice background
 samples/                   sample Hindi transcript + the recipe it produces (demo mode)

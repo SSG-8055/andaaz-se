@@ -24,7 +24,7 @@ const voiceCommand = (said) =>
 
 const RESUME_HOURS = 12;
 
-function openCookMode({ id, localId, onFinish, recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor }) {
+function openCookMode({ id, localId, onFinish, reminder, recipe, scale, videoUrl, freshVideoUrl, cookName, notes, framesFor }) {
   const steps = recipe.steps || [];
   const timers = new Map(); // step n -> { endsAt, rang }
   let at = 0; // 0 is the "get ready" page, then one page per step
@@ -78,6 +78,7 @@ function openCookMode({ id, localId, onFinish, recipe, scale, videoUrl, freshVid
 
   function readyPage() {
     return [
+      ...(reminder ? [h("p", { class: "cue" }, reminder)] : []),
       h("h2", {}, `Get these ready${scale === 1 ? "" : ` (${fmtScale(scale)})`}`),
       h("ul", { class: "cook-ready" }, (recipe.ingredients || []).map((i) => h("li", {}, h("label", {},
         h("input", { type: "checkbox" }), h("span", {}, h("strong", {}, i.name), ` · ${scaleQuantity(i.quantity, scale) || "?"}`, i.note ? ` · ${i.note}` : ""))))),
