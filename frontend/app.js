@@ -48,6 +48,13 @@ async function api(path, options = {}) {
 }
 
 // ---------- router ----------
+let openedFresh = (() => {
+  try {
+    if (sessionStorage.getItem("andaaz-intro-tab")) return false;
+    sessionStorage.setItem("andaaz-intro-tab", "1");
+  } catch { /* storage blocked: still show it */ }
+  return true;
+})();
 function route() {
   stopPolling();
   window.scrollTo(0, 0);
@@ -55,10 +62,13 @@ function route() {
   closeIntro();
   backdrop.show();
   if (hash === "#/intro") return showIntro();
-  if (hash === "#/" && !recall(INTRO_KEY)) {
-    history.replaceState(null, "", "#/intro"); // first visit: the story first
+  if (hash === "#/" && openedFresh) {
+    // Opening the site's link in a new tab plays the story first. Going Home from inside the app doesn't.
+    openedFresh = false;
+    history.replaceState(null, "", "#/intro");
     return showIntro();
   }
+  openedFresh = false;
   if (hash === "#/decoder") return showDecoder();
   if (hash === "#/vision") return showVision();
   const m = hash.match(/^#\/r\/([a-f0-9]{12})$/);
