@@ -120,7 +120,7 @@ const backdrop = (() => {
     if (now - last < 32) return; // 30 frames a second is plenty, and kinder to batteries
     const dt = Math.min((now - last) / 1000, 0.1);
     last = now;
-    if (!document.querySelector("dialog[open]")) draw(dt);
+    if (!document.querySelector("dialog[open]") && !document.body.classList.contains("intro-open")) draw(dt); // nothing to draw behind cook mode or the intro
   }
   function update() {
     cancelAnimationFrame(frame);

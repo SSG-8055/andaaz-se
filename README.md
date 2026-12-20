@@ -16,9 +16,9 @@ Record someone you love cooking and talking. Andaaz Se turns their running Hindi
 ![Python](https://img.shields.io/badge/Python-3.14-3776AB?logo=python&logoColor=white)
 ![No framework](https://img.shields.io/badge/Frontend-plain_JS,_no_build-1d1b18)
 
-<img src="docs/intro.gif" alt="The animated intro: a Hindi voice line, the question 'how much is itna?', the Transcribe → Strands → S3 pipeline, and the step it produces" width="720">
+<img src="docs/intro.gif" alt="The 3D intro: thousands of spice particles swirl as a galaxy, write बस इतना and कितना?, become a pulsing sound ring and a kadhai with rising steam, then form the Andaaz Se logo" width="760">
 
-*The 30-second intro that opens on your first visit. Replay it any time at [`#/intro`](https://andaaz-se-yexkm8.amplify.app/#/intro).*
+*The 3D intro. About 3,000 grains of "spice" in real 3D: they swirl as a galaxy, write **बस इतना** in Hindi, ask **कितना?**, become a sound ring that listens and a kadhai with rising steam, and end as the logo, which you can push around with your cursor. It plays whenever the link is opened, and at [`#/intro`](https://andaaz-se-yexkm8.amplify.app/#/intro). Hand-written canvas, no libraries, 60 fps.*
 
 </div>
 
@@ -77,6 +77,20 @@ Andaaz Se is built around that gap. It **never invents a measurement**. When a s
 - **Scale ½× / 2× / 3×.** Numbers scale ("1 kg" → "2 kg"). Vague amounts stay honest ("2× bas itna").
 - **Your andaaz:** note what worked for you on each vague step, and save Dadi's answers to open questions. Her words are never overwritten.
 - **Share** through WhatsApp or the share sheet, and **print** a clean recipe card.
+- **✦ Share as image.** One tap turns the recipe into a 1080 × 1350 picture card (title in Hindi and English, ingredients with every *andaaz* highlighted, her quote, and the andaaz meter), made in the browser and ready for the family WhatsApp group.
+
+<p align="center"><img src="docs/share-card.jpg" alt="A recipe turned into a picture card for sharing" width="380"></p>
+
+- **My shopping list (`#/list`).** Collect ingredients from several recipes, tick them off in the shop, and share what's left. Amounts sit side by side and are never added up.
+- **Cooking diary.** After cooking, note how it turned out and what to change. Cook mode reminds you next time.
+
+### Recording in the app (`#/record`)
+- **Questions to ask while they cook**, in Hinglish and English: *"Kitna daala? Haath mein dikhao."*
+- **Warns you while you can still fix it** if the phone can barely hear the cook or the picture is too dark.
+- **Pause and carry on** during long waits. Nothing is uploaded until you press *Make the recipe*, and you can save a copy.
+
+### The landing page (`#/welcome`)
+- **Where the intro ends.** Drag between what she said and what you get, tap vague phrases to decode them, watch the eye judge a roasting pan, and try a timer that says "check now". All of it runs for real in the browser.
 
 ### The Vision Lab (`#/vision`)
 - **Teach a computer what "ready" looks like.** Roast a drawn pan of besan with a slider, label a few examples, and watch it classify the rest.
@@ -90,12 +104,15 @@ Andaaz Se is built around that gap. It **never invents a measurement**. When a s
 - **Search by ingredient**, track what you've cooked, and **take the cue quiz**.
 
 ### Look and feel
+- **3D particle intro** (above), with a cursor you can push the spices with.
+- **⌘K / Ctrl+K command palette.** Jump to any page, practice recipe or kitchen phrase, or flip the theme, from anywhere. `/` opens it too.
+- **3D tilt** on cards and **magnetic buttons** that lean toward your pointer.
 - A calm, warm-neutral design with **light and dark themes** (remembered, and following your system setting).
-- **An animated intro** on first visit, **smooth page transitions**, cards that reveal on scroll, count-up numbers, a scrolling phrase strip, and a moving spice background tuned to the open recipe.
+- **Smooth page transitions**, cards that reveal on scroll, count-up numbers, a scrolling phrase strip, and a moving spice background tuned to the open recipe. It pauses behind the intro and cook mode so the phone stays cool.
 - **Respects "reduce motion"**, works on phones, and works with the keyboard.
 - **Plain JavaScript, no framework, no build step.** Model text is always inserted as text, never as HTML.
 
-<p align="center"><img src="docs/home.jpg" alt="Home page" width="100%"></p>
+<p align="center"><img src="docs/palette.jpg" alt="The command palette searching for chai" width="100%"></p>
 
 ## How it works
 
@@ -160,13 +177,16 @@ backend/tests/             pytest (fake S3 via moto, fake agents; no AWS needed)
 frontend/
   index.html · style.css   page shell and design system (light + dark)
   app.js                   router, upload, polling, recipe view
-  intro.js                 the animated intro
+  intro.js · landing.js    the 3D particle intro · the landing page it leads to
+  palette.js · card.js     Ctrl+K command palette · share a recipe as an image
   decoder.js               the Andaaz Decoder
   ui.js                    theme, motion, ingredient ticks, step tracker, andaaz meter
   cook.js                  cook mode, timers, voice
   vision.js · lab.js       on-device computer vision that learns by example · the Vision Lab
   check.js · notes.js      does mine look right? (live and AI) · your andaaz
   scale.js · share.js      servings · sharing
+  record.js                recording in the app, with questions to ask
+  list.js · diary.js       shopping list · how it turned out
   learn.js · library.js    practice recipes and quiz
   backdrop.js              moving spice background
 samples/                   sample Hindi transcript + the recipe it produces (demo mode)

@@ -91,6 +91,15 @@
     const state = store.get(pageKey()) || { got: [], done: [] };
     const save = () => store.set(pageKey(), state);
 
+    // Share the recipe as a picture card.
+    const meta = recipe.querySelector(".recipe-head .meta");
+    if (meta && typeof recipeImage !== "undefined") {
+      const b = el("button", "btn ghost no-print", "✦ Share as image");
+      b.type = "button";
+      b.addEventListener("click", () => recipeImage.open(recipe));
+      meta.append(b);
+    }
+
     // Ingredient checklist. The list is redrawn when the scale changes, so ticks are kept by name.
     const card = recipe.querySelector(".ingredients");
     const list = card?.querySelector("ul");
@@ -316,4 +325,42 @@
     b.append(dot);
     setTimeout(() => dot.remove(), 700);
   });
+
+  // ---------- 3D tilt on cards, and buttons that lean toward the pointer ----------
+  const TILT = ".learn-card, .decoder-card, .how-item, .stat, .land-grid > a";
+  let tilted = null;
+  const fine = matchMedia("(pointer: fine)").matches;
+  if (fine && !reduced) {
+    document.addEventListener("pointermove", (e) => {
+      const card = e.target.closest?.(TILT);
+      if (tilted && tilted !== card) { tilted.style.transform = ""; tilted.style.transition = ""; tilted = null; }
+      if (card) {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        card.style.transition = "transform .12s ease-out, box-shadow .5s, border-color .4s";
+        card.style.transform = `perspective(900px) rotateX(${(-py * 9).toFixed(2)}deg) rotateY(${(px * 11).toFixed(2)}deg) translateY(-4px) scale(1.015)`;
+        tilted = card;
+      }
+      const btn = e.target.closest?.(".btn.cook-btn, .hero-ctas .btn, .intro-ctas .btn");
+      document.querySelectorAll(".btn.magnet").forEach((b) => { if (b !== btn) { b.style.transform = ""; b.classList.remove("magnet"); } });
+      if (btn) {
+        const r = btn.getBoundingClientRect();
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        btn.classList.add("magnet");
+        btn.style.transform = `translate(${(dx * 0.18).toFixed(1)}px, ${(dy * 0.28).toFixed(1)}px)`;
+      }
+    }, { passive: true });
+  }
+
+  // ---------- the ⌘K button in the top bar ----------
+  const nav = document.querySelector(".topbar nav");
+  if (nav && typeof palette !== "undefined") {
+    const k = el("button", "kbar-btn");
+    k.type = "button";
+    k.setAttribute("aria-label", "Search everything (Ctrl+K)");
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    k.append(el("span", "kbar-glyph", "⌕"), el("span", "kbar-text", "Search"), el("kbd", null, mac ? "⌘K" : "Ctrl K"));
+    k.addEventListener("click", () => palette.open());
+    nav.insertBefore(k, document.getElementById("theme-toggle"));
+  }
 })();
