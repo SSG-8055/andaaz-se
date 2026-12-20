@@ -66,7 +66,7 @@ function showHome() {
   app.replaceChildren(
     h("section", { class: "hero" },
       h("p", { class: "eyebrow" }, "Dadi never measured. Now you don't have to guess."),
-      h("h1", {}, "Turn the way they cook into a recipe you can follow."),
+      h("h1", {}, "Turn the way they cook into ", h("em", {}, "a recipe you can follow.")),
       h("p", { class: "lede" },
         "Record someone you love cooking and talking. Andaaz Se listens to the running commentary, " +
         "writes clear steps, keeps their own words, and uses the video to explain every “thoda sa” and “bas itna”."),
