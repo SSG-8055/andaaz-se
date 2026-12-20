@@ -249,3 +249,27 @@ def test_lessons_reject_bad_input(aws, halwa_recipe, bad):
     rid = "abcdef012345"
     aws.put_json(aws.recipe_key(rid), halwa_recipe)
     assert call("POST /recipes/{id}/lessons", {"n": 4, "said": "ready", "actual": "ready", **bad}, rid)[0] == 400
+
+
+def test_retry_writes_the_recipe_again_without_a_new_upload(aws, monkeypatch, halwa_transcript, halwa_recipe):
+    from andaaz import handlers, pipeline
+    from andaaz.recipe import Recipe
+
+    _, up = call("POST /uploads", {"contentType": "video/mp4", "dish": "halwa"})
+    rid = up["id"]
+    assert call("POST /recipes/{id}/retry", recipe_id=rid)[0] == 409  # still uploading
+
+    aws.set_status(rid, "failed", error="bad audio")
+    assert call("GET /recipes/{id}", recipe_id=rid)[1]["canRetry"] is False
+    assert call("POST /recipes/{id}/retry", recipe_id=rid)[0] == 409  # nothing was heard
+
+    aws.put_json(aws.transcript_key(rid), halwa_transcript)
+    assert call("GET /recipes/{id}", recipe_id=rid)[1]["canRetry"] is True
+    assert call("POST /recipes/{id}/retry", recipe_id=rid)[0] == 200
+    assert call("POST /recipes/{id}/retry", recipe_id=rid)[0] == 409  # already running
+    assert aws.get_json(aws.transcript_key(rid)) == halwa_transcript
+
+    monkeypatch.setattr(pipeline, "build_recipe", lambda *a: Recipe.model_validate(halwa_recipe))
+    handlers.write_recipe(s3_event(f"transcripts/{rid}.json"), None)
+    status = call("GET /recipes/{id}", recipe_id=rid)[1]["status"]
+    assert status["status"] == "ready" and status["dish"] == "halwa" and status["error"] is None

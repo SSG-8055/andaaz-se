@@ -171,7 +171,13 @@ function showRecord() {
       msg.textContent = "Uploading…";
       progress.hidden = false;
       try {
-        const id = await uploadRecording(blob, dish.value, cook.value, (p) => (bar.style.width = `${p}%`));
+        const id = await uploadRecording({
+          file: blob, dish: dish.value, cook: cook.value,
+          onProgress: (p) => {
+            bar.style.width = `${(p.sent / p.total) * 100}%`;
+            msg.textContent = uploadLine(p);
+          },
+        });
         unsent = null;
         if (!left) location.hash = `#/r/${id}`;
       } catch (err) {

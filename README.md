@@ -81,6 +81,14 @@ Andaaz Se is built around that gap. It **never invents a measurement**. When a s
 - **My shopping list (`#/list`).** Collect ingredients from several recipes, tick them off in the shop, and share what's left. Amounts sit side by side and are never added up.
 - **Cooking diary.** After cooking, note how it turned out and what to change. Cook mode reminds you next time.
 
+### My kitchen (`#/kitchen`)
+- **Everything in one place:** recipes with live progress, search and filters, half-finished cooking to carry on with, your diary, shopping list and practice.
+
+### When things go wrong
+- **Uploads** show a preview, the time left and a cancel button. If one fails, the video stays selected.
+- **Try again without uploading:** if only the writing failed, `POST /recipes/{id}/retry` runs the recipe agent again on the saved transcript.
+- **Bad connection:** reads time out and retry by themselves, and the last 12 recipes you opened still work offline while the page is open.
+
 ### Recording in the app (`#/record`)
 - **Questions to ask while they cook**, in Hinglish and English: *"Kitna daala? Haath mein dikhao."*
 - **Warns you while you can still fix it** if the phone can barely hear the cook or the picture is too dark.
@@ -170,7 +178,7 @@ backend/andaaz/
 backend/tests/             pytest (fake S3 via moto, fake agents; no AWS needed)
 frontend/
   index.html · style.css   page shell and design system (light + dark)
-  app.js                   router, upload, polling, recipe view
+  app.js                   router, home page, polling, recipe view
   intro.js · landing.js    the animated intro · the landing page it leads to
   decoder.js               the Andaaz Decoder
   ui.js                    theme, motion, ingredient ticks, step tracker, andaaz meter
@@ -178,7 +186,9 @@ frontend/
   vision.js · lab.js       on-device computer vision that learns by example · the Vision Lab
   check.js · notes.js      does mine look right? (live and AI) · your andaaz
   scale.js · share.js      servings · sharing
-  record.js                recording in the app, with questions to ask
+  api.js                   requests, retries, uploads, saved copies
+  create.js · record.js    upload panel · recording in the app, with questions to ask
+  kitchen.js               My kitchen
   list.js · diary.js       shopping list · how it turned out
   learn.js · library.js    practice recipes and quiz
   backdrop.js              moving spice background

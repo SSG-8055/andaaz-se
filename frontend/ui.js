@@ -271,7 +271,7 @@
   // ---------- nav highlight ----------
   function markNav() {
     const hash = location.hash || "#/";
-    for (const a of document.querySelectorAll(".topbar nav a")) {
+    for (const a of document.querySelectorAll(".topbar nav a, .tabbar a")) {
       const target = a.getAttribute("href");
       const here = hash === target || (target !== "#/" && hash.startsWith(`${target}/`));
       if (here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");

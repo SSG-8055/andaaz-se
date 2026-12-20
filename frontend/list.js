@@ -12,7 +12,9 @@ function saveList(items) {
 }
 function paintListCount() {
   const left = shoppingList().filter((i) => !i.got).length;
-  document.getElementById("list-link").textContent = left ? `My shopping list (${left})` : "My shopping list";
+  const badge = document.getElementById("list-count");
+  badge.textContent = left || "";
+  badge.parentElement.setAttribute("aria-label", left ? `Shopping list, ${left} to get` : "Shopping list");
 }
 
 // Adding the same recipe again replaces its amounts, so changing the servings doesn't count it twice.

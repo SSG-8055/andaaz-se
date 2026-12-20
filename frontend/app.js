@@ -1,7 +1,6 @@
 // Andaaz Se frontend. Plain JavaScript, no build step.
 // All text coming from the API or the model is inserted with textContent, never as HTML.
 
-const API = (window.ANDAAZ_API || "").replace(/\/$/, "");
 const app = document.getElementById("app");
 let stopPolling = () => {};
 
@@ -37,17 +36,13 @@ const remember = (key, value) => {
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function api(path, options = {}) {
-  const res = await fetch(API + path, {
-    ...options,
-    headers: { "content-type": "application/json", ...(options.headers || {}) },
-  });
-  const body = await res.json().catch(() => ({}));
-  if (!res.ok) throw Object.assign(new Error(body.error || body.message || `Request failed (${res.status})`), { status: res.status });
-  return body;
-}
-
 // ---------- router ----------
+const SITE_TITLE = document.title;
+const setTitle = (title) => (document.title = title ? `${title} · Andaaz Se` : SITE_TITLE);
+const PAGE_TITLES = {
+  "#/kitchen": "My kitchen", "#/learn": "Learn", "#/decoder": "Decoder", "#/vision": "Vision Lab",
+  "#/record": "Record", "#/list": "Shopping list",
+};
 let openedFresh = (() => {
   try {
     if (sessionStorage.getItem("andaaz-intro-tab")) return false;
@@ -62,6 +57,7 @@ function route() {
   const hash = location.hash || "#/";
   closeIntro();
   backdrop.show();
+  setTitle(PAGE_TITLES[hash]);
   if (hash === "#/intro") return showIntro();
   if (hash === "#/" && openedFresh) {
     // Opening the site's link in a new tab plays the story first. Going Home from inside the app doesn't.
@@ -76,6 +72,7 @@ function route() {
     return document.querySelector(".upload, .notice").scrollIntoView({ block: "center" });
   }
   if (hash === "#/record") return showRecord();
+  if (hash === "#/kitchen") return showKitchen();
   if (hash === "#/list") return showList();
   if (hash === "#/decoder") return showDecoder();
   if (hash === "#/vision") return showVision();
@@ -90,7 +87,7 @@ function route() {
 // ---------- home ----------
 function showHome() {
   app.replaceChildren(
-    h("section", { class: "hero" },
+    h("section", { class: "home-top" }, h("div", { class: "hero" },
       h("p", { class: "eyebrow" }, "Dadi never measured. Now you don't have to guess."),
       h("h1", {}, "Turn the way they cook into ", h("em", {}, "a recipe you can follow.")),
       h("p", { class: "lede" },
@@ -98,18 +95,18 @@ function showHome() {
         "writes clear steps, keeps their own words, and uses the video to explain every “thoda sa” and “bas itna”."),
       rotator(),
       h("div", { class: "hero-ctas" },
-        h("a", { class: "btn", href: "#/intro" }, "▶ Watch the 30-second intro"),
-        h("a", { class: "btn ghost", href: "#/demo" }, "See a sample recipe")),
+        h("a", { class: "btn", href: "#/demo" }, "See a sample recipe"),
+        h("a", { class: "btn ghost", href: "#/intro" }, "▶ Watch the intro")),
     ),
-    statsBand(),
-    phraseMarquee(),
     API ? uploadCard() : h("section", { class: "card notice" },
       h("h2", {}, "Demo mode"),
       h("p", {}, "The backend isn't connected yet. Deploy it, then paste the API URL into frontend/config.js."),
-      h("a", { class: "btn", href: "#/demo" }, "Open the sample recipe")),
-    howItWorks(),
-    learnTeaser(),
+      h("a", { class: "btn", href: "#/demo" }, "Open the sample recipe"))),
+    phraseMarquee(),
     ...(API ? [recentList()] : []),
+    howItWorks(),
+    statsBand(),
+    learnTeaser(),
   );
 }
 
@@ -166,92 +163,6 @@ function howItWorks() {
       h("span", { class: "how-n" }, n), h("h3", {}, t), h("p", {}, d))));
 }
 
-function uploadCard() {
-  const file = h("input", { type: "file", id: "file", accept: "video/*,audio/*", required: true });
-  const dish = h("input", { type: "text", id: "dish", placeholder: "Gajar ka halwa", maxlength: 80 });
-  const cook = h("input", { type: "text", id: "cook", placeholder: "Dadi", maxlength: 80 });
-  const bar = h("div", { class: "bar-fill" });
-  const progress = h("div", { class: "bar", hidden: true }, bar);
-  const msg = h("p", { class: "msg" });
-  const button = h("button", { class: "btn", type: "submit" }, "Make the recipe");
-  const hint = h("p", { class: "hint" }, "MP4, WebM, M4A, MP3 or WAV. iPhone .mov: convert to MP4 first.");
-
-  file.addEventListener("change", () => {
-    const f = file.files[0];
-    hint.textContent = f ? `${f.name} · ${(f.size / 1e6).toFixed(1)} MB` : "";
-    if (f && /\.mov$/i.test(f.name)) {
-      hint.textContent += " · .mov may not work with Transcribe. Convert with: ffmpeg -i in.mov -c copy out.mp4";
-    }
-  });
-
-  const form = h("form", { class: "card upload" },
-    h("h2", {}, "Upload a cooking video"),
-    h("label", { class: "drop", for: "file" },
-      h("span", { class: "drop-title" }, "Choose a video"),
-      file, hint),
-    h("div", { class: "row" },
-      h("label", {}, h("span", {}, "What are they making? (optional)"), dish),
-      h("label", {}, h("span", {}, "Who is cooking? (optional)"), cook)),
-    button, progress, msg,
-    h("p", { class: "hint" }, "No video yet? ", h("a", { href: "#/record" }, "Record one here"), ", with questions to ask while they cook."));
-
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const f = file.files[0];
-    if (!f) return;
-    button.disabled = true;
-    msg.textContent = "Getting ready…";
-    try {
-      const id = await uploadRecording(f, dish.value, cook.value, (p) => {
-        progress.hidden = false;
-        msg.textContent = "Uploading…";
-        bar.style.width = `${p}%`;
-      });
-      location.hash = `#/r/${id}`;
-    } catch (err) {
-      msg.textContent = `Upload failed: ${err.message}`;
-      button.disabled = false;
-    }
-  });
-  return form;
-}
-
-// Sends a video or audio file and returns the new recipe's id.
-async function uploadRecording(file, dish, cook, onProgress) {
-  const up = await api("/uploads", {
-    method: "POST",
-    body: JSON.stringify({ contentType: file.type || "video/mp4", dish, cook }),
-  });
-  onProgress(0);
-  await putWithProgress(up.uploadUrl, file, up.contentType, onProgress);
-  return up.id;
-}
-
-function putWithProgress(url, body, contentType, onProgress) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", url);
-    xhr.setRequestHeader("Content-Type", contentType);
-    xhr.upload.onprogress = (e) => e.lengthComputable && onProgress((e.loaded / e.total) * 100);
-    xhr.onload = () => (xhr.status < 300 ? resolve() : reject(new Error(`S3 said ${xhr.status}`)));
-    xhr.onerror = () => reject(new Error("network error (check the bucket CORS setting)"));
-    xhr.send(body);
-  });
-}
-
-function recentList() {
-  const list = h("ul", { class: "recent-list" }, h("li", { class: "muted" }, "Loading…"));
-  api("/recipes")
-    .then(({ recipes }) => {
-      if (!recipes.length) return list.replaceChildren(h("li", { class: "muted" }, "Nothing yet. Your recipes will show up here."));
-      list.replaceChildren(...recipes.map((r) => h("li", {},
-        h("a", { href: `#/r/${r.id}` }, r.title || r.dish || "Untitled recipe"),
-        h("span", { class: `pill pill-${r.status}` }, STAGE_LABEL[r.status] || r.status))));
-    })
-    .catch(() => list.replaceChildren(h("li", { class: "muted" }, "Couldn't load recent recipes.")));
-  return h("section", { class: "recent" }, h("h2", {}, "Recent recipes"), list);
-}
-
 // ---------- recipe page (live) ----------
 const STAGES = ["uploading", "transcribing", "writing", "ready"];
 const STAGE_LABEL = {
@@ -273,31 +184,35 @@ function showRecipePage(id) {
     let failures = 0;
     let cuesGaveUp = false;
     let sendingFrames = false;
+    let progress = null;
     for (let i = 0; alive; i++) {
       let data;
       try {
-        data = await api(`/recipes/${id}`);
+        data = await api(`/recipes/${id}`, { tries: 1 }); // this loop does its own retrying
         failures = 0;
       } catch (err) {
         // Transcribing takes minutes, so ride out a dropped connection instead of giving up.
-        if (err.status !== 404 && ++failures < 6) {
+        if (err.status !== 404 && navigator.onLine && ++failures < 6) {
           await sleep(4000);
           continue;
         }
         if (!alive || rendered) return; // keep a recipe that is already on screen
-        holder.replaceChildren(h("section", { class: "card" }, h("h2", {}, "Couldn't load this recipe"), h("p", {}, err.message)));
+        holder.replaceChildren(...unreachable(id, err));
         return;
       }
       if (!alive) return;
       const st = data.status;
       if (st.status === "failed") {
-        holder.replaceChildren(h("section", { class: "card error" },
-          h("h2", {}, "Something went wrong"), h("p", {}, st.error || "Unknown error"),
-          h("a", { class: "btn", href: "#/" }, "Try another video")));
+        setTitle("Something went wrong");
+        holder.replaceChildren(failedView(id, st, data.canRetry));
         return;
       }
       if (st.status !== "ready") {
-        holder.replaceChildren(progressView(st));
+        if (!progress) {
+          progress = progressView();
+          holder.replaceChildren(progress.el);
+        }
+        progress.update(st);
         await sleep(4000);
         continue;
       }
@@ -315,22 +230,80 @@ function showRecipePage(id) {
         rendered.updateCues(data.recipe, st);
         if (!sendingFrames && cuesStalled(st)) return rendered.setCueStatus("Reading the video stopped halfway. Reload this page to try again.");
       }
+      saveCopy(id, data.recipe, st.cook);
       if (st.cues === "done" || st.cues === "failed" || !(st.vague_steps || []).length) return;
       await sleep(5000);
     }
   })();
 }
 
-function progressView(st) {
-  const current = STAGES.indexOf(st.status);
-  return h("section", { class: "card progress-card" },
-    h("h2", {}, st.dish ? `Making “${st.dish}”` : "Making your recipe"),
-    h("ol", { class: "stages" },
-      STAGES.map((s, i) => h("li", { class: i < current ? "done" : i === current ? "now" : "" }, STAGE_LABEL[s]))),
-    h("p", { class: "muted" },
-      st.status === "transcribing" ? "Listening to every word. This takes about as long as the video." :
-      st.status === "writing" ? "Turning the commentary into steps. Usually under a minute." :
-      "Waiting for the upload to finish…"));
+// No answer from the server: show the copy saved on this device if there is one.
+function unreachable(id, err) {
+  const gone = err.status === 404;
+  const copy = !gone && savedCopies().find((c) => c.id === id);
+  if (copy) {
+    return [h("p", { class: "demo-banner" }, `Saved copy, because ${err.message}. The video and family notes need a connection.`),
+      renderRecipe(copy.recipe, { id, cook: copy.cook }).el];
+  }
+  return [h("section", { class: "card" }, h("h2", {}, "Couldn't load this recipe"),
+    h("p", {}, gone ? "There is no recipe at this link." : `Sorry, ${err.message}.`),
+    gone ? h("a", { class: "btn", href: "#/kitchen" }, "Open My kitchen")
+      : h("button", { class: "btn", type: "button", onclick: () => showRecipePage(id) }, "Try again"))];
+}
+
+// One view for the whole wait, updated in place so that nothing flickers or is read out twice.
+function progressView() {
+  const title = h("h2");
+  const items = STAGES.map((s) => h("li", {}, STAGE_LABEL[s]));
+  const about = h("p", { class: "muted", role: "status" });
+  const clock = h("p", { class: "small", "aria-live": "off" });
+  let startedAt = 0;
+  const el = h("section", { class: "card progress-card" }, title, h("ol", { class: "stages" }, items), about, clock,
+    h("div", { class: "wait" },
+      h("p", {}, "You can leave this page. The recipe will be waiting in ", h("a", { href: "#/kitchen" }, "My kitchen"), "."),
+      h("p", {}, "Meanwhile, ", h("a", { href: "#/learn" }, "try the cue quiz"), " or ", h("a", { href: "#/decoder" }, "decode a phrase"), ".")));
+  const timer = setInterval(() => {
+    if (!el.isConnected) return clearInterval(timer);
+    if (startedAt) clock.textContent = `${fmtTime(Date.now() / 1000 - startedAt)} so far`;
+  }, 1000);
+  const set = (node, text) => node.textContent !== text && (node.textContent = text);
+  return {
+    el,
+    update(st) {
+      startedAt = abandoned(st) ? 0 : st.created_at || 0;
+      const current = STAGES.indexOf(st.status);
+      items.forEach((li, i) => (li.className = i < current ? "done" : i === current ? "now" : ""));
+      set(title, st.dish ? `Making “${st.dish}”` : "Making your recipe");
+      set(about, abandoned(st) ? "This upload never finished. Please upload the video again." :
+        st.status === "transcribing" ? "Listening to every word. This takes about as long as the video." :
+        st.status === "writing" ? "Turning the commentary into steps. Usually under a minute." :
+        "Waiting for the upload to finish…");
+      setTitle(`${STAGE_LABEL[st.status] || "Working"}…`);
+    },
+  };
+}
+
+// The transcript is kept when only the writing failed, so that part can run again without another upload.
+function failedView(id, st, canRetry) {
+  const msg = h("p", { class: "msg", role: "status" });
+  const again = h("button", { class: "btn", type: "button", onclick: async () => {
+    again.disabled = true;
+    msg.textContent = "Starting again…";
+    try {
+      await api(`/recipes/${id}/retry`, { method: "POST" });
+      if (again.isConnected) showRecipePage(id);
+    } catch (err) {
+      again.disabled = false;
+      msg.textContent = `Couldn't start again: ${err.message}.`;
+    }
+  } }, "Write the recipe again");
+  return h("section", { class: "card error" },
+    h("h2", {}, "Something went wrong"),
+    h("p", {}, canRetry ? "We heard the recording, but writing the recipe failed. You don't need to upload it again."
+      : "This recording couldn't be turned into a recipe."),
+    h("details", {}, h("summary", {}, "What the server said"), h("p", { class: "small" }, st.error || "Unknown error")),
+    h("div", { class: "rec-actions" }, canRetry ? again : null,
+      h("a", { class: canRetry ? "btn ghost" : "btn", href: "#/upload" }, "Try another video")), msg);
 }
 
 // The browser asked to send frames but never finished, e.g. the tab was closed. The API lets us ask again.
@@ -347,7 +320,7 @@ async function startVideoCues(id, data, rendered) {
   for (const step of vague) rendered.showFrames(step.n, frames.filter((f) => f.step === step.n));
 
   if (st.cues && !cuesStalled(st)) return; // already requested earlier
-  rendered.setCueStatus("Reading the video for the vague steps…");
+  rendered.setCueStatus("Reading the video for the vague steps…", true);
   const plan = await api(`/recipes/${id}/frames`, {
     method: "POST",
     body: JSON.stringify({ frames: frames.map(({ step, index }) => ({ step, index })) }),
@@ -423,6 +396,7 @@ async function showDemo() {
 // ---------- recipe view ----------
 function renderRecipe(recipe, { id, videoUrl, cook, demo, localId = "demo", practice, onFinish } = {}) {
   backdrop.show(spicesFor(recipe));
+  setTitle(recipe.title);
   const cookName = cook || "The cook";
   const video = videoUrl ? h("video", { src: videoUrl, controls: true, playsinline: true, preload: "metadata", crossorigin: "anonymous" }) : null;
   let scale = 1;
@@ -521,11 +495,22 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo, localId = "demo", prac
     (recipe.tips || []).length ? h("section", { class: "card" }, h("h2", {}, `${cookName}'s tips`), h("ul", {}, recipe.tips.map((t) => h("li", {}, t)))) : null,
     (recipe.open_questions || []).length ? h("section", { class: "card ask" }, h("h2", {}, `Ask ${cookName === "The cook" ? "them" : cookName} next time`), h("ul", {}, recipe.open_questions.map((q, i) => h("li", {}, q, notes.box("question", i + 1, cookName))))) : null);
 
+  const vagueCount = (recipe.steps || []).filter((s) => s.vague).length;
+  const onlyVague = h("button", { class: "chip no-print", type: "button", "aria-pressed": "false", onclick: () => {
+    onlyVague.setAttribute("aria-pressed", String(steps.classList.toggle("only-vague")));
+  } }, `Only the andaaz steps (${vagueCount})`);
+  const main = h("section", { class: "main" }, h("h2", {}, "Steps"), vagueCount ? onlyVague : null, scaleNote, cueStatus, steps, extras);
+  const jump = (target) => target.scrollIntoView({ behavior: "smooth", block: "start" });
+
   const el = h("article", { class: "recipe" },
     header, diary.el,
     h("div", { class: "recipe-grid" },
       h("aside", { class: "side" }, video ? h("div", { class: "video-wrap no-print" }, video) : null, ingredients),
-      h("section", { class: "main" }, h("h2", {}, "Steps"), scaleNote, cueStatus, steps, extras)));
+      main),
+    (recipe.steps || []).length ? h("div", { class: "cook-bar no-print" }, // phones only
+      h("button", { class: "btn cook-btn", type: "button", onclick: startCooking }, "Start cooking"),
+      h("button", { class: "btn ghost", type: "button", onclick: () => jump(ingredients) }, "Ingredients"),
+      h("button", { class: "btn ghost", type: "button", onclick: () => jump(main) }, "Steps")) : null);
 
   return {
     el,
@@ -537,8 +522,9 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo, localId = "demo", prac
         h("button", { class: "frame no-print", title: `Jump to ${fmtTime(f.t)}`, onclick: () => seekTo(f.t) },
           h("img", { src: f.src, alt: `Video frame at ${fmtTime(f.t)}` }), h("span", {}, fmtTime(f.t)))));
     },
-    setCueStatus(text) {
+    setCueStatus(text, busy = false) {
       cueStatus.textContent = text;
+      cueStatus.classList.toggle("busy", busy);
     },
     updateCues(newRecipe, st) {
       recipe = newRecipe; // cook mode opens with the latest cues
@@ -553,11 +539,13 @@ function renderRecipe(recipe, { id, videoUrl, cook, demo, localId = "demo", prac
         st.cues === "done" ? "" :
         st.cues === "failed" ? "Couldn't read the video for cues." :
         "Reading the video for the vague steps…";
+      cueStatus.classList.toggle("busy", st.cues !== "done" && st.cues !== "failed");
     },
   };
 }
 
 backdrop.start(document.getElementById("backdrop-toggle"));
 paintListCount();
+watchConnection();
 window.addEventListener("hashchange", route);
 route();

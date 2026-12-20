@@ -83,6 +83,8 @@ def api(event, context):
             return save_note(recipe_id, _body(event))
         if route == "POST /recipes/{id}/lessons":
             return save_lesson(recipe_id, _body(event))
+        if route == "POST /recipes/{id}/retry":
+            return retry_recipe(recipe_id)
         return _response(404, {"error": f"unknown route {route}"})
     except Exception as exc:
         log.exception("api error")
@@ -115,9 +117,24 @@ def get_recipe(recipe_id: str) -> dict:
     out = {"status": status}
     if status.get("status") == "ready":
         out["recipe"] = storage.get_json(storage.recipe_key(recipe_id))
+    if status.get("status") == "failed":
+        out["canRetry"] = storage.get_json(storage.transcript_key(recipe_id)) is not None
     if status.get("video_key"):
         out["videoUrl"] = storage.presign_get(status["video_key"])
     return _response(200, out)
+
+
+def retry_recipe(recipe_id: str) -> dict:
+    """Write the recipe again after the agent failed. Saving the transcript again triggers write_recipe."""
+    status = storage.get_json(storage.status_key(recipe_id)) or {}
+    if status.get("status") != "failed":
+        return _response(409, {"error": "this recipe has not failed"})
+    transcript = storage.get_json(storage.transcript_key(recipe_id))
+    if transcript is None:
+        return _response(409, {"error": "there is no transcript to work from, upload the video again"})
+    storage.set_status(recipe_id, "writing", error=None)
+    storage.put_json(storage.transcript_key(recipe_id), transcript)
+    return _response(200, {"status": "writing"})
 
 
 def create_frame_uploads(recipe_id: str, body: dict) -> dict:
