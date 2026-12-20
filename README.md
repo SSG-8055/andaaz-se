@@ -78,6 +78,9 @@ Andaaz Se is built around that gap. It **never invents a measurement**. When a s
 - **Your andaaz:** note what worked for you on each vague step, and save Dadi's answers to open questions. Her words are never overwritten.
 - **Share** through WhatsApp or the share sheet, and **print** a clean recipe card.
 
+### The landing page (`#/welcome`)
+- **Where the intro ends.** Drag between what she said and what you get, tap vague phrases to decode them, watch the eye judge a roasting pan, and try a timer that says "check now". All of it runs for real in the browser.
+
 ### The Vision Lab (`#/vision`)
 - **Teach a computer what "ready" looks like.** Roast a drawn pan of besan with a slider, label a few examples, and watch it classify the rest.
 - **See what it sees:** colour, shine and texture maps, and the main colours in the pan. Works on your own photos too.
@@ -160,7 +163,7 @@ backend/tests/             pytest (fake S3 via moto, fake agents; no AWS needed)
 frontend/
   index.html · style.css   page shell and design system (light + dark)
   app.js                   router, upload, polling, recipe view
-  intro.js                 the animated intro
+  intro.js · landing.js    the animated intro · the landing page it leads to
   decoder.js               the Andaaz Decoder
   ui.js                    theme, motion, ingredient ticks, step tracker, andaaz meter
   cook.js                  cook mode, timers, voice

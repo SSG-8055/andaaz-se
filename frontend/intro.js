@@ -1,5 +1,5 @@
 // The animated intro: a 30-second story of what Andaaz Se does.
-// It opens on the first visit and at #/intro. Click, tap or press → to move on, Esc to skip.
+// It opens on the first visit and at #/intro, and leads to the landing page (#/welcome). Click, tap or press → to move on, Esc to skip.
 
 const INTRO_KEY = "andaaz-intro-seen";
 let introTimer = null;
@@ -57,12 +57,13 @@ function introScenes() {
         h("div", { class: "morph-frame" }, h("span", {}, "▶ 0:19")),
         h("p", { class: "morph-cue" }, h("strong", {}, "Seen in the video: "), "about 3 heaped tablespoons, enough to coat the base."))) },
 
-    { ms: 0, el: h("div", { class: "scene s-end" },
+    { ms: 7000, el: h("div", { class: "scene s-end" },
       h("p", { class: "intro-logo" }, "Andaaz ", h("em", {}, "Se")),
       h("p", { class: "intro-tag" }, "Dadi never measured. Now you don't have to guess."),
       h("div", { class: "intro-ctas" },
-        h("a", { class: "btn cook-btn", href: "#/demo" }, "See a sample recipe"),
-        h("a", { class: "btn ghost", href: "#/" }, "Upload a video"),
+        h("a", { class: "btn cook-btn", href: "#/welcome" }, "Come in"),
+        h("a", { class: "btn ghost", href: "#/demo" }, "See a sample recipe"),
+        h("a", { class: "btn ghost", href: "#/upload" }, "Upload a video"),
         h("a", { class: "btn ghost", href: "#/decoder" }, "Decode a phrase")),
       h("button", { class: "link", type: "button", "data-replay": "1" }, "↺ Watch again")) },
   ];
@@ -76,7 +77,7 @@ function showIntro() {
   const timer = h("div", { class: "intro-timer" }, h("span"));
   const dots = h("div", { class: "intro-dots" }, scenes.map((_, i) =>
     h("button", { type: "button", "aria-label": `Scene ${i + 1}`, onclick: (e) => { e.stopPropagation(); go(i); } })));
-  const skip = h("a", { class: "intro-skip", href: "#/" }, "Skip intro");
+  const skip = h("a", { class: "intro-skip", href: "#/welcome" }, "Skip intro");
   const stage = h("div", { class: "intro-stage" }, scenes.map((s) => s.el));
   const root = h("div", { class: "intro", role: "dialog", "aria-label": "What Andaaz Se does" },
     h("div", { class: "intro-bg", "aria-hidden": "true" }), timer, stage, dots, skip);
@@ -84,6 +85,7 @@ function showIntro() {
 
   function go(i) {
     clearTimeout(introTimer);
+    if (i >= scenes.length) return (location.hash = "#/welcome");
     at = Math.max(0, Math.min(scenes.length - 1, i));
     scenes.forEach((s, k) => s.el.classList.toggle("on", k === at));
     [...dots.children].forEach((d, k) => d.classList.toggle("on", k === at));
@@ -107,7 +109,8 @@ function showIntro() {
     if (scenes[at].ms) go(at + 1);
   });
   introKeys = (e) => {
-    if (e.key === "Escape") location.hash = "#/";
+    if (e.key === "Escape") location.hash = "#/welcome";
+    else if (e.key === " " && e.target.closest?.("a, button")) return; // let a focused button be pressed
     else if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); go(at + 1); }
     else if (e.key === "ArrowLeft") go(at - 1);
   };

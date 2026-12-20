@@ -59,6 +59,11 @@ function route() {
     history.replaceState(null, "", "#/intro"); // first visit: the story first
     return showIntro();
   }
+  if (hash === "#/welcome") return showLanding();
+  if (hash === "#/upload") {
+    showHome();
+    return document.querySelector(".upload, .notice").scrollIntoView({ block: "center" });
+  }
   if (hash === "#/decoder") return showDecoder();
   if (hash === "#/vision") return showVision();
   const m = hash.match(/^#\/r\/([a-f0-9]{12})$/);
